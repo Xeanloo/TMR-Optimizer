@@ -7,7 +7,7 @@
     - Wäre hilfreich Daten aus dem letzten Mal zu präsentieren
     - Muss aber anpassbar sein, da sich zum Beispiel Grassilage von Ernte zu Ernte ändert
 - Zahlen kleiner 100 (zwei Nachkommastellen)
-- Jedes Futtermittel hat ein Preis, muss eingegeben werden können (€ pro 100kg)
+- Jedes Futtermittel hat ein Preis, muss eingegeben werden können (€ pro 100kg) Einzende Betriebe haben andere Preise also nach Betrieb abspeichern
 - Wenn alle Angaben stehen —> seperates Übersicht über Gesamt-Inhaltsstoffe (müssen Normen entsprechen, Abweichungen +- 5%)
     - Auch diese Normen könnten sich ändern (in der Regel muss das nicht angepasst werden, Option kann aber nicht schaden)
 - Knopf berechne Optimum:
