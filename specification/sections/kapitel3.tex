@@ -18,3 +18,83 @@
 			\begin{itemize}
 				\item 
 			\end{itemize}
+
+			\begin{tabular}[h]{lcr}
+
+Spalte 1 & Spalte 2 \\
+Erläuterung & Indem die Applikation gestartet wird, wird eine Verbindung zur localen Datenbank hergestellt
+		um Betriebe anzeigen zu können.\\
+Systemgrenzen & Gesammtsystem\\
+Ebene & Hauptfunktion\\
+Vorbedingung &	Programm muss installiert sein\\
+Mindestgarantie & StartBildschirm wird angezeigt\\
+Erfolgsfall &	Programm ist gestartet und Verbindung zur Datenbank besteht. Weitere Aktionen sind ausführbar\\
+Stakeholder &	Systembediener\\
+Hauptakteur &	Systembediener\\
+Auslöser & Systembediener doppelklick auf das Desktop Icon\\
+Hauptszenario:	& Programm wird vom desctop gestartet
+		Applikation liest Datenbank ein
+		Applikation zeigt startbildschirm
+		Applikation wartet\\
+Erweiterungen\\
+Priorität &	Unverzichtbar\\
+Verwendungshäufigkeit & regelmäßig\\
+
+Programm schließen\\
+Erläuterung & Beim schließen werden alle änderungen gespeichert und das Programm beendet\\
+Systemgrenzen &	Gesammtsystem\\
+Ebene &	Hauptfunktion\\
+Vorbedingung & Programm ist gestartet\\
+Mindestgarantie & Programm schließt\\
+Erfolgsfall & Programm wird geschlossen\\
+Stakeholder & Systembediener\\
+Hauptakteur & Systembediener\\
+Auslöser & Systembediener klickt auf kreuz\\
+Hauptszenario & Programm wird geschlossen
+		Applikation speichert daten
+		Applikation schließt\\
+Erweiterungen & \\
+Priorität & Unverzichtbar\\
+Verwendungshäufigkeit & regelmäßig\\
+
+
+Betrieb auswählen\\
+Erläuterung & Nach dem starten oder beenden der Funktionen eines anderen Betriebes wird ein neuer Betrieb ausgwählt und dessen Daten geladen\\
+Systemgrenzen & Programm und Datenbank\\
+Ebene & Hauptfunktion\\
+Vorbedingung & Programm ist gestartet, Betriebe müssen zuvor angelegt sein\\
+Mindestgarantie & Programm lässt manuelle Werte eingeben wenn Datenbank nicht funktioniert\\
+Erfolgsfall & Betriebsdaten sind korrekt geladen\\
+Stakeholder & Systembediener\\
+Hauptakteur & Systembediener\\
+Auslöser & Systembediener klickt auf Betrieb auswählen\\
+Hauptszenario & Programm wird gestartet
+		Liste der Baetriebe zur auswahl geöffnet
+		Betrieb wird angeklickt und ausgewählt\\
+Erweiterungen & neuen betrieb hinzufügen\\
+Priorität & Sehr hoch\\
+Verwendungshäufigkeit & sehr häufig\\
+
+Futtermittel preis/-Nährwerte eingeben/ aktualisieren\\
+Erläuterung & Nach dem Laden des Betriebs werden alle zuvor eingegebenen daten falls vorhanden geladen und können ggf. aktualisiert werden. \\
+Systemgrenzen & Programm und Datenbank\\
+Ebene & Hauptfunktion\\
+Vorbedingung & Programm ist gestartet, Betriebe ausgewählt\\
+Mindestgarantie & Programm lässt manuelle Werte eingeben\\
+Erfolgsfall & Daten werden aktualisiert in der Datenbank gespeichert und korrekt für die Berrechnung\\
+Stakeholder & Systembediener\\
+Hauptakteur & Systembediener\\
+Auslöser & Systembediener klickt auf Grünen Button nach dem auswählen des Betriebs\\
+Hauptszenario & Betrieb ist ausgewählt
+		Daten werden geladen
+		Daten können aktualisert werden
+		Daten werden gespeichert und die berrechnung wird begonnen\\
+Erweiterungen & / \\
+Priorität & Sehr hoch\\
+Verwendungshäufigkeit & häufig\\
+
+
+
+
+
+\end{tabular}
