@@ -15,8 +15,9 @@ Soll: Erstellter Betrieb wird mit korrektem Namen, Futtermittel, und Werten ange
 \begin{enumerate}
     \item Betrieb 'Optimierung Test' auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
     \item Optimierung für Trockensteher starten.
+    \item PDF Export Button drücken.
 \end{enumerate}
-Soll: Optimierung sollte innerhalb von 3 minuten Terminieren. Ergebniss der Optimierung muss innerhalb der vorgegebenen Grenzwerte liegen.
+Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren. Ergebniss der Optimierung muss innerhalb der vorgegebenen Grenzwerte liegen. Die exportierte PDF muss das Ergebniss der Optimierung korrekt darstellen und funktionell sein.
 
 \subsection{Fehler erkennung:}
 \begin{enumerate}
@@ -26,13 +27,13 @@ Soll: Optimierung sollte innerhalb von 3 minuten Terminieren. Ergebniss der Opti
     \\für neuen Betrieb 'Test 2' erstellen.
     \item Optimierung für Trockensteher starten.
 \end{enumerate}
-Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine Lösung ggefunden werden könnte.
+Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine Lösung gefunden werden konnte.
 
 \subsection{Bearbeiten von Betrieben und Futtermitteln:}
 \begin{enumerate}
     \item Betrieb 'Test 1' auswählen.
     \item Futtermittel 'Stroh' auswählen.
-    \item Kosten Grundfutter auf 2.4 setzen.
+    \item Kosten für Grundfutter auf 2.4 setzen.
     \item Futtermittel 'Futterfett' mit den Werten:
     \\ TS: 85; MJ NEL: 25; XP: 0; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB:0; NDF: 0; ADL: 0; Kosten Kraftfutter: 1;
     \\erstellen.
@@ -40,4 +41,14 @@ Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine 
     \item Program beenden
     \item Program neu starten    
 \end{enumerate}
-Soll: Der Betrieb wird mit den Bearbeiteten werten angezeigt
+Soll: Der Betrieb wird mit den bearbeiteten Werten angezeigt
+
+\subsection{Löschen von Betrieben:}
+\begin{enumerate}
+    \item Betrieb 'Test 1' auswählen.
+    \item 'Betrieb löschen' Button auswählen.
+    \item Änderungen Speichern
+    \item Program beenden
+    \item Program neu starten    
+\end{enumerate}
+Soll: Der Betrieb 'Test 1' wird nicht mehr angezeigt
