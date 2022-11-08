@@ -2,42 +2,56 @@
 
 \subsection{Erstellen und Speichern von Betrieben und Futtermitteln:}
 \begin{enumerate}
-    \item Neuen Betrieb 'Test 1' erstellen.
-    \item Futtermittel 'Stroh' mit den Werten:
-    \\ TS: 86; MJ NEL: 3,7; XP: 39; Lysin: 0; Meth: 0;  Strärke: 0; Zucker: 0; RNB: -6.9; NDF: 811; ADL: 0; Kosten Grundfutter: 1.2;
-    \\für neuen Betrieb 'Test 1' erstellen.
-    \item Program beenden
-    \item Program neu starten
+    \item Neuen Betrieb \enquote{Test 1} erstellen.
+    \item Futtermittel \enquote{Stroh} mit den Werten:
+    \\ TS: 86; MJ NEL: 3,7; XP: 39; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: -6.9; NDF: 811; ADL: 0; Kosten Grundfutter: 1.2;
+    \\für neuen Betrieb erstellen.
+    \item Programm beenden.
+    \item Programm neu starten.
 \end{enumerate}
 Soll: Erstellter Betrieb wird mit korrektem Namen, Futtermittel, und Werten angezeigt.
 
 \subsection{Funktionalität von Optimierung:}
 \begin{enumerate}
-    \item Betrieb 'Optimierung Test' auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
+    \item Betrieb \enquote{Optimierung Test} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
     \item Optimierung für Trockensteher starten.
+    \item PDF Export Button drücken.
 \end{enumerate}
-Soll: Optimierung sollte innerhalb von 3 minuten Terminieren. Ergebniss der Optimierung muss innerhalb der vorgegebenen Grenzwerte liegen.
+Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
+Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
+Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
 
-\subsection{Fehler erkennung:}
+\subsection{Fehlererkennung:}
 \begin{enumerate}
-    \item Neuen Betrieb 'Test 2' erstellen.
-    \item Futtermittel 'Stroh' mit den Werten:
-    \\ TS: 0; MJ NEL: 0; XP: 0; Lysin: 0; Meth: 0;  Strärke: 0; Zucker: 0; RNB: 0; NDF: 0; ADL: 0; Kosten Grundfutter: 0;
-    \\für neuen Betrieb 'Test 2' erstellen.
+    \item Neuen Betrieb \enquote{Test 2} erstellen.
+    \item Futtermittel \enquote{Stroh} mit den Werten:
+    \\ TS: 0; MJ NEL: 0; XP: 0; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: 0; NDF: 0; ADL: 0; Kosten Grundfutter: 0;
+    \\für neuen Betrieb \enquote{Test 2} erstellen.
     \item Optimierung für Trockensteher starten.
 \end{enumerate}
-Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine Lösung ggefunden werden könnte.
+Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine Lösung gefunden werden konnte.
 
 \subsection{Bearbeiten von Betrieben und Futtermitteln:}
 \begin{enumerate}
-    \item Betrieb 'Test 1' auswählen.
-    \item Futtermittel 'Stroh' auswählen.
-    \item Kosten Grundfutter auf 2.4 setzen.
+    \item Betrieb \enquote{Test 1} auswählen.
+    \item Futtermittel \enquote{Stroh} auswählen.
+    \item Kosten für Grundfutter auf $2.4$ setzen.
     \item Futtermittel 'Futterfett' mit den Werten:
-    \\ TS: 85; MJ NEL: 25; XP: 0; Lysin: 0; Meth: 0;  Strärke: 0; Zucker: 0; RNB:0; NDF: 0; ADL: 0; Kosten Kraftfutter: 1;
+    \\ TS: 85; MJ NEL: 25; XP: 0; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB:0; NDF: 0; ADL: 0; Kosten Kraftfutter: 1;
     \\erstellen.
-    \item Änderungen Speichern
-    \item Program beenden
-    \item Program neu starten    
+    \item Änderungen Speichern.
+    \item Programm beenden.
+    \item Programm neu starten.
 \end{enumerate}
-Soll: Der Betrieb wird mit den Bearbeiteten werten angezeigt
+Soll: Der Betrieb wird mit den bearbeiteten Werten angezeigt.
+
+\subsection{Löschen von Betrieben:}
+\begin{enumerate}
+    \item Betrieb \enquote{Test 1} auswählen.
+    \item \enquote{Betrieb} Button klicken.
+    \item \enquote{Löschen} Button klicken.
+    \item \enquote{Bestätigen} Button klicken.
+    \item Program beenden.
+    \item Program neu starten.    
+\end{enumerate}
+Soll: Der Betrieb \enquote{Test 1} wird nicht mehr angezeigt.
