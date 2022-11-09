@@ -2,7 +2,7 @@
 
 \subsection{Erstellen und Speichern von Betrieben und Futtermitteln:}
 \begin{enumerate}
-    \item Neuen Betrieb \enquote{Test 1} erstellen.
+    \item Neuen Betrieb \enquote{Dr. Björn's Heim für heimatlose Kühe} erstellen.
     \item Futtermittel \enquote{Stroh} mit den Werten:
     \\ TS: 86; MJ NEL: 3,7; XP: 39; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: -6.9; NDF: 811; ADL: 0; Kosten Grundfutter: 1.2;
     \\für neuen Betrieb erstellen.
@@ -11,53 +11,9 @@
 \end{enumerate}
 Soll: Erstellter Betrieb wird mit korrektem Namen, Futtermittel, und Werten angezeigt.
 
-\subsection{Funktionalität von Optimierung, Trockensteher:}
-\begin{enumerate}
-    \item Betrieb \enquote{Optimierung Test} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
-    \item Optimierung für 50 Trockensteher starten.
-    \item PDF Export Button drücken.
-\end{enumerate}
-Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
-Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
-Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
-
-\subsection{Funktionalität von Optimierung, Milchkuh:}
-\begin{enumerate}
-    \item Betrieb \enquote{Optimierung Test} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
-    \item Optimierung für 50 Milchkühe starten.
-    \item PDF Export Button drücken.
-\end{enumerate}
-Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
-Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
-Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
-
-\subsection{Fehlererkennung, keine Futtermittel:}
-\begin{enumerate}
-    \item Neuen Betrieb \enquote{Test 2} erstellen.
-    \item Optimierung für Trockensteher starten, ohne vorher Futtermittel anzugeben.
-\end{enumerate}
-Soll: Optimierung startet nicht, Warnung das keine Futtermittel existieren wird angezeigt.
-
-\subsection{Fehlererkennung, keine Kühe:}
-\begin{enumerate}
-    \item Neuen Betrieb \enquote{Optimierung Test} erstellen.
-    \item Optimierung für 0 Trockensteher starten.
-\end{enumerate}
-Soll: Optimierung startet nicht, Warnung das 0 Kühe ausgewählt wurden wird angezeigt.
-
-\subsection{Fehlererkennung, keine Lösung:}
-\begin{enumerate}
-    \item Neuen Betrieb \enquote{Test 3} erstellen.
-    \item Futtermittel \enquote{Stroh} mit den Werten:
-    \\ TS: 0; MJ NEL: 0; XP: 0; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: 0; NDF: 0; ADL: 0; Kosten Grundfutter: 0;
-    \\für neuen Betrieb \enquote{Test 2} erstellen.
-    \item Optimierung für Trockensteher starten.
-\end{enumerate}
-Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine Lösung gefunden werden konnte.
-
 \subsection{Bearbeiten von Betrieben und Futtermitteln:}
 \begin{enumerate}
-    \item Betrieb \enquote{Test 1} auswählen.
+    \item Betrieb \enquote{Dr. Björn's Heim für heimatlose Kühe} auswählen.
     \item Futtermittel \enquote{Stroh} auswählen.
     \item Kosten für Grundfutter auf $2.4$ setzen.
     \item Futtermittel 'Futterfett' mit den Werten:
@@ -69,13 +25,94 @@ Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine 
 \end{enumerate}
 Soll: Der Betrieb wird mit den bearbeiteten Werten angezeigt.
 
+\subsection{Funktionalität von Optimierung, Trockensteher:}
+\begin{enumerate}
+    \item Betrieb \enquote{Tierzucht Müller} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
+    \item Optimierung für 50 Trockensteher starten.
+    \item \enquote{Als PDF exportieren} auswählen.
+\end{enumerate}
+Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
+Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
+Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
+
+\subsection{Funktionalität von Optimierung, Milchkuh:}
+\begin{enumerate}
+    \item Betrieb \enquote{Tierzucht Müller} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
+    \item Optimierung für 50 Milchkühe starten.
+    \item \enquote{Als PDF exportieren} auswählen.
+\end{enumerate}
+Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
+Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
+Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
+
+\subsection{Manuelle Optimierung, Trokensteher}
+\begin{enumerate}
+    \item Betrieb \enquote{Tierzucht Müller} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
+    \item \enquote{Manuelle Optimierung für Trokensteher} auswählen.
+    \item Gewünschte Mischung aus Futtermitteln auswählen.
+    \item \enquote{Als PDF exportieren} auswählen.
+\end{enumerate}
+Soll: Die exportierte PDF muss das Ergebnis der manuellen Optimierung korrekt darstellen und funktionell sein. Es muss angezeigt werden ob die auswahl alle Grenzwerte einhält.
+
+\subsection{Manuelle Optimierung, Milchkuh}
+\begin{enumerate}
+    \item Betrieb \enquote{Tierzucht Müller} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
+    \item \enquote{Manuelle Optimierung für Milchkühe} auswählen.
+    \item Gewünschte Mischung aus Futtermitteln auswählen.
+    \item \enquote{Als PDF exportieren} auswählen.
+\end{enumerate}
+Soll: Die exportierte PDF muss das Ergebnis der manuellen Optimierung korrekt darstellen und funktionell sein. Es muss angezeigt werden ob die auswahl alle Grenzwerte einhält.
+
 \subsection{Löschen von Betrieben:}
 \begin{enumerate}
-    \item Betrieb \enquote{Test 1} auswählen.
     \item \enquote{Betrieb} Button klicken.
+    \item Betrieb \enquote{Dr. Björn's Heim für vaterlose Kühe} auswählen.
     \item \enquote{Löschen} Button klicken.
     \item \enquote{Bestätigen} Button klicken.
     \item Program beenden.
     \item Program neu starten.    
 \end{enumerate}
-Soll: Der Betrieb \enquote{Test 1} wird nicht mehr angezeigt.
+Soll: Der Betrieb \enquote{Dr. Björn's Heim für vaterlose Kühe} wird nicht mehr angezeigt.
+
+\subsection{Fehlererkennung, keine Futtermittel:}
+\begin{enumerate}
+    \item Neuen Betrieb \enquote{Friedrich-Wilhelm Kuhzucht} erstellen.
+    \item Optimierung für Trockensteher starten, ohne vorher Futtermittel anzugeben.
+\end{enumerate}
+Soll: Optimierung startet nicht, Warnung das keine Futtermittel existieren wird angezeigt.
+
+\subsection{Fehlererkennung, keine Milchkühe:}
+\begin{enumerate}
+    \item Betrieb \enquote{Tierzucht Müller} auswählen.
+    \item Optimierung für 0 Trockensteher starten.
+\end{enumerate}
+Soll: Optimierung startet nicht, Warnung das 0 Kühe ausgewählt wurden wird angezeigt.
+
+\subsection{Fehlererkennung, keine Trockensteher:}
+\begin{enumerate}
+    \item Betrieb \enquote{Tierzucht Müller} auswählen.
+    \item Optimierung für 0 Trockensteher starten.
+\end{enumerate}
+Soll: Optimierung startet nicht, Warnung das 0 Kühe ausgewählt wurden wird angezeigt.
+
+\subsection{Fehlererkennung, keine Lösung:}
+\begin{enumerate}
+    \item Neuen Betrieb \enquote{Kuhfarm Wiedenstraße} erstellen.
+    \item Futtermittel \enquote{Stroh} mit den Werten:
+    \\ TS: 0; MJ NEL: 0; XP: 0; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: 0; NDF: 0; ADL: 0; Kosten Grundfutter: 0;
+    \\für neuen Betrieb \enquote{Test 2} erstellen.
+    \item Optimierung für Trockensteher starten.
+\end{enumerate}
+Soll: Optimierung terminiert in 3 Minuten oder weniger, und gibt aus dass keine Lösung gefunden werden konnte.
+
+\subsection{Datenbank nicht erreichbar:}
+\begin{enumerate}
+    \item Verbindung zur Datenbank trennen.
+    \item Programm starten.
+    \item Ausgabe: \enquote{Datenbank nicht gefunden!}
+    \item Futtermittel \enquote{Stroh} mit den Werten:
+    \\ TS: 86; MJ NEL: 3,7; XP: 39; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: -6.9; NDF: 811; ADL: 0; Kosten Grundfutter: 1.2;
+    \\für neuen Betrieb erstellen.
+    \item Optimierung für Trokensteher starten.
+\end{enumerate}
+Soll: Berechnung terminiert nach weniger als 3 Minuten und gibt an ob eine Lösung gefunden wurde.
