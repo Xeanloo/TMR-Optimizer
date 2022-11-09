@@ -11,19 +11,43 @@
 \end{enumerate}
 Soll: Erstellter Betrieb wird mit korrektem Namen, Futtermittel, und Werten angezeigt.
 
-\subsection{Funktionalität von Optimierung:}
+\subsection{Funktionalität von Optimierung, Trockensteher:}
 \begin{enumerate}
     \item Betrieb \enquote{Optimierung Test} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
-    \item Optimierung für Trockensteher starten.
+    \item Optimierung für 50 Trockensteher starten.
     \item PDF Export Button drücken.
 \end{enumerate}
 Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
 Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
 Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
 
-\subsection{Fehlererkennung:}
+\subsection{Funktionalität von Optimierung, Milchkuh:}
+\begin{enumerate}
+    \item Betrieb \enquote{Optimierung Test} auswählen. (Vorerstellter Betrieb mit Futtermiteln aus Beispiel.xlsx aus Email vom 20.10.22 )
+    \item Optimierung für 50 Milchkühe starten.
+    \item PDF Export Button drücken.
+\end{enumerate}
+Soll: Die Optimierung sollte innerhalb von 3 Minuten terminieren.
+Ergebnis der Optimierung muss innerhalb der vorgegebenen Normen liegen.
+Die exportierte PDF muss das Ergebnis der Optimierung korrekt darstellen und funktionell sein.
+
+\subsection{Fehlererkennung, keine Futtermittel:}
 \begin{enumerate}
     \item Neuen Betrieb \enquote{Test 2} erstellen.
+    \item Optimierung für Trockensteher starten, ohne vorher Futtermittel anzugeben.
+\end{enumerate}
+Soll: Optimierung startet nicht, Warnung das keine Futtermittel existieren wird angezeigt.
+
+\subsection{Fehlererkennung, keine Kühe:}
+\begin{enumerate}
+    \item Neuen Betrieb \enquote{Optimierung Test} erstellen.
+    \item Optimierung für 0 Trockensteher starten.
+\end{enumerate}
+Soll: Optimierung startet nicht, Warnung das 0 Kühe ausgewählt wurden wird angezeigt.
+
+\subsection{Fehlererkennung, keine Lösung:}
+\begin{enumerate}
+    \item Neuen Betrieb \enquote{Test 3} erstellen.
     \item Futtermittel \enquote{Stroh} mit den Werten:
     \\ TS: 0; MJ NEL: 0; XP: 0; Lysin: 0; Meth: 0;  Stärke: 0; Zucker: 0; RNB: 0; NDF: 0; ADL: 0; Kosten Grundfutter: 0;
     \\für neuen Betrieb \enquote{Test 2} erstellen.
