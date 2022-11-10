@@ -1,0 +1,39 @@
+PDF exportieren
+Erläut:  	Exportieren das optimierte Ergebnis als PDF, welches im Rechner gespeichert wird.
+scope:	Externe Speicher
+Ebene:	Hauptfunktion
+Vorbed:	Der Rechner verfügt über einen ausreichend großen Speicher.
+Mind:		Das Optimierte Ergebnis bleibt erhalten im Programm.
+Erfolgs:	Das Ergebnis wird als PDF im Nutzer bestimmten Ordner gespeichert.
+Stake:	Nutzer: will das Ergebnis als PDF haben.
+Haupt:	Nutzer
+Auslöser:	Nutzer klickt auf der Taste \enquote{PDF Exportieren}
+Hauptszen:	1. Nutzer klickt auf der Taste \enquote{PDF Exportieren}
+		2. Program zeigt ein Dialogfenster, wo Nutzer den gewünschten Speicherort wählen kann.
+		3. Nutzer bestimmt den Speicherordner und den PDF-Name.
+		4. Program speichert das Ergebnis als PDF im Nutzer bestimmten Ordner.
+Erweit:	3a. WENN Nutzer keinen Zugriff auf den Order hat, DANN wird kein PDF gespeichert.
+		3b. WENN Nutzer kein PDF-Name gibt, DANN wird das PDF als \enquote{ergebnis-betriebname-datum} gespeichert.
+Priorit:	unverzichtbar
+Verwend:	regelmäßig
+
+Angaben zum Betrieb bearbeiten
+Erläut:  	Die Veränderung der Angaben zum einzelnen Betrieb
+scope:	Datenbank
+Ebene:	Teilfunktion
+Vorbed:	Betrieb muss zuvor hinzugefügt und gespeichert werden.
+Mind:		Datenbankeinträge bleiben unverändert.
+Erfolgs:	Die neuen Angaben werden erfolgreich geändert und gespeichert.
+Stake:	Nutzer: will die Einzelheiten zum Betrieb ändern.
+Haupt:	Nutzer
+Auslöser:	Nutzer klickt auf die Taste \enquote{Betrieb bearbeiten}.
+Hauptszen:	1. Nutzer klickt auf die Taste \enquote{Betrieb bearbeiten}.
+		2. Eine Neue Fenster mit den Angaben wird angezeigt.
+		3. Nutzer macht die gewünschte änderungen.
+		4. Nutzer klickt auf die Taste \enquote{speichern}.
+		5. Programm speichert die neue Angaben zum Betrieb.
+Erweit:	Keine
+Priorit:	unverzichtbar
+Verwend:	unregelmäßig
+
+Betrieb löschen

@@ -1,0 +1,25 @@
+\begin{tabularx}{\linewidth}{|l|X|}
+	\hline
+	Use Case Nr. 08			& \textbf{Betrieb löschen} \\ \hline
+	Erläuterungen					& Bestehenden Betrieb aus der Datenbank löschen. \\ \hline
+	Systemgrenzen (Scope)			& Datenbank \\ \hline
+	Ebene					& Nebenfunktion \\ \hline
+	Vorbedingung					& Betrieb muss zuvor hinzugefügt und gespeichert worden sein.\\ \hline
+	Mindestgarantie					& Datenbankeinträge bleiben unverändert. \\ \hline
+	Erfolgsfall					& Betrieb wird aus der Datenbank entfernt. \\ \hline
+	Stakeholder				& Systembediener \\ \hline
+	Hauptakteur				& Systembediener \\ \hline
+	Auslöser				& Nutzer klickt auf den Button \enquote{Löschen}. \\ \hline	
+	Hauptszenario			& 1. Programm wird gestartet \\
+							& 2. Liste der Betriebe zur Auswahl geöffnet\\
+							& 3. Betrieb wird angeklickt und ausgewählt\\
+							& 4. Nutzer klickt auf Test \enquote{Betrieb} \\
+							& 5. Nutzer klickt auf die Taste \enquote{Löschen}.\\
+							& 6. Programm gibt ein Dialogfenster zur Bestätigung aus.\\
+							& 7. Nutzer klickt auf die Taste \enquote{Bestätigen} im neuen Dialogfenster. \\ 
+							& 8. Der Betrieb wird gelöscht, Programm zeigt die Startseite.\\
+							\hline
+	Erweiterung				& 6a. WENN die \enquote{Abbrechen} Taste geklickt wird, DANN schließt das Dialogfenster und bricht den Löschvorgang ab. \\ \hline
+	Priorität			& Mittel \\ \hline
+	Verwendungshäufigkeit				& Selten \\ \hline
+\end{tabularx}
