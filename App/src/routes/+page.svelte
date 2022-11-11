@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { listProfilesDB, createProfileDB } from '$lib/db/profiles';
   import db from '$lib/db';
+  import Paginate from '$lib/components/layout/paginate.svelte';
   import MdArrowForward from 'svelte-icons/md/MdArrowForward.svelte';
 
   const pageSize = 2;
@@ -32,18 +33,20 @@
       {#each profiles as profile}
         <div class="flex justify-between w-full">
           <div>{profile.name}</div>
-          <a class="btn btn-primary btn-circle" href="/{profile.id || 0}"><MdArrowForward /></a>
+          <a class="btn btn-primary btn-circle" href="/tasks?profileId={profile.id || 0}"
+            ><MdArrowForward /></a
+          >
         </div>
       {/each}
     </div>
     <div class="flex justify-center">
-      <div class="btn-group">
-        {#each Array(totalPages) as _, i}
-          <button class="btn" on:click={() => gotoPage(i + 1)} class:btn-active={i + 1 === page}>
-            {i + 1}
-          </button>
-        {/each}
-      </div>
+      <Paginate
+        {page}
+        {totalPages}
+        on:gotoPage={(p) => {
+          gotoPage(p.detail);
+        }}
+      />
     </div>
   </div>
 </div>

@@ -1,7 +1,9 @@
 <script>
   import '../app.css';
   import { backLink } from '$lib/stores';
+  import { page } from '$app/stores';
   import MdArrowBack from 'svelte-icons/md/MdArrowBack.svelte';
+  import PageTransition from '$lib/components/layout/pageTransition.svelte';
 </script>
 
 <div class="navbar bg-primary">

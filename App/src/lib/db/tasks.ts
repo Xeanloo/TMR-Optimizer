@@ -20,7 +20,8 @@ export const listTasksDB = async (
     .offset(page * pageSize)
     .limit(pageSize)
     .toArray();
-  const itemCount = await db.tasks.count();
+  const itemCount = await db.tasks.where('profile').equals(profileID).count();
+  console.log(itemCount, res, pageSize);
   return {
     tasks: res,
     totalPages: Math.ceil(itemCount / pageSize)
