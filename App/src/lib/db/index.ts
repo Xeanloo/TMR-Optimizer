@@ -1,17 +1,17 @@
 import Dexie from 'dexie';
-import type { DBProfile, DBTask } from '$lib/types/db';
+import type { Betrieb , Futtermittel } from '$lib/types/db';
 
-export class DB extends Dexie {
-  tasks!: Dexie.Table<DBTask, number>;
-  profiles!: Dexie.Table<DBProfile, number>;
-
+//Database for the Betriebe which is filled with Betrieb objects
+export class betriebeDB extends Dexie {
+  betriebe!: Dexie.Table<Betrieb, number>;      //wofür steht number
+  
+  //Cunstructor for the Database ++ means Key
   constructor() {
     super('DB');
     this.version(1).stores({
-      tasks: '++id, profile',
-      profiles: '++id, name'
+      Betrieb: 'id++, name, adresse, inhaber, futtermittel, lastCalculation' // Primary key and indexed props
     });
   }
 }
 
-export default new DB();
+export default new betriebeDB();
