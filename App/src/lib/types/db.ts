@@ -1,19 +1,3 @@
-//export interface DBTask {
-//  id?: number;
-//  done: boolean;
-//  title: string;
-//  description: string;
-//  profile: number;
-//}
-
-//export interface DBProfile {
-//  id?: number;
-//  name: string;
-//  doneTasks: number;
-//}
-
-
-
 //interface for a Betriebs object with the needed Datatypes and attributes
 export interface Betrieb {
     id?: number;
@@ -27,9 +11,10 @@ export interface Betrieb {
 // class Futtermittel for objects to fill the Array in Betrieb with 
 export interface Futtermittel {
     id?: number;
+    betriebID: number;
     name: string;
     checked: boolean;
-    istKraftfutter: boolean;
+    istKraftFutter: boolean;
     tsInProzent: number;
     mjNEL: number;
     xp: number;
@@ -50,10 +35,8 @@ export interface Futtermittel {
     //eiweiß: number;
 }
 
-class Calculation{
-  amount: List<number>;
-  kindOfFuttermittel: List<Futtermittel>;
-  constructor(){
-
-     }
+export interface Calculation{
+    betriebID?: number;
+    amountArray: List<number>;
+    kindOfFuttermittelArray: List<Futtermittel>;
 }
