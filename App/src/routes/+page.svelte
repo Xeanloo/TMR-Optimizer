@@ -52,6 +52,7 @@
 </div>
 
 <button
+  class="btn btn-primary"
   on:click={async () => {
     if ((await db.profiles.count()) === 0) {
       await Promise.all([
