@@ -33,6 +33,13 @@
           >optimieren</a
         >
       </li>
+      <li>
+        <a
+          href="/manOpt"
+          class="block px-1 py-1 text-gray-900 rounded-md hover:bg-gray-100 md:px-4 md:py-2"
+          >Manuelle Optimierung</a
+        >
+      </li>
     </ul>
   </div>
 </nav>
