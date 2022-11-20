@@ -6,14 +6,16 @@
 <!-- label for input form -->
 
 <div class="form-control">
-  <label class="label">
-    <span class="label-text"> {name} </span>
-  </label>
+  <div class="label">
+    <dix class="flex-1"> {name} </dix>
+  </div>
 </div>
 <div>
-  <label class="input-group">
-    <input type="text" placeholder={holder} class="input input-bordered" />
-  </label>
+  <input
+    type="text"
+    placeholder={holder}
+    class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+  />
 </div>
 
 <style>
