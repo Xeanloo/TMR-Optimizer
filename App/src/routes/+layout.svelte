@@ -14,16 +14,16 @@
     <ul class="flex flex-row px-5 py-1 mt-2 border border-gray-100 rounded-lg bg-gray-500">
       <li>
         <a
-          href="/betrieb"
+          href="/futtermittel"
           class="block px-1 py-1 text-gray-900 rounded-md hover:bg-gray-100 md:px-4 md:py-2"
-          >Betrieb</a
+          >futtermittel</a
         >
       </li>
       <li>
         <a
-          href="/futtermittel"
+          href="/betrieb"
           class="block px-1 py-1 text-gray-900 rounded-md hover:bg-gray-100 md:px-4 md:py-2"
-          >futtermittel</a
+          >betrieb</a
         >
       </li>
       <li>
