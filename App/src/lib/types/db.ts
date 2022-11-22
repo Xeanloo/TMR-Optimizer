@@ -4,8 +4,8 @@ export interface Betrieb {
     name: string;
     adresse: string;
     inhaber: string;
-    futtermittel: List<Futtermittel>;   // List of Futtermittel objects, wich are only for the given Betrieb because of alterning prices and nutritions
-    lastCalculation: Calculation;
+    //futtermittel: List<Futtermittel>;   // List of Futtermittel objects, wich are only for the given Betrieb because of alterning prices and nutritions
+    //lastCalculation: Calculation;
 }
 
 // class Futtermittel for objects to fill the Array in Betrieb with 
