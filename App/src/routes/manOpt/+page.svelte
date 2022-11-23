@@ -260,55 +260,59 @@
   });
 </script>
 
-<div class="overflow-x-auto">
-  <table id="t" class="table table-zebra table-compact">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Trockenmasse</th>
-        <th>Menge</th>
-        <th>TS in %</th>
-        <th>MJ NEL</th>
-        <th>XP</th>
-        <th>Stärke</th>
-        <th>best. Stärke</th>
-        <th>Zucker</th>
-        <th>NDF</th>
-        <th>Kosten</th>
-      </tr>
-    </thead>
-    <tbody id="tb">
-      <tr>
-        <td />
-        <td>{total}</td>
-        <td>HK</td>
-        <td class={tsColor}>{tsRes}</td>
-        <td class={mjColor}>{mjRes}</td>
-        <td class={xpColor}>{xpRes}</td>
-        <td class={stärkeColor}>{stärkeRes}</td>
-        <td class={bestStärkeColor}>{bestStärkeRes}</td>
-        <td class={zuckerColor}>{zuckerRes}</td>
-        <td class={ndfColor}>{ndfRes}</td>
-        <td>{kosten}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-<div>
-  <table class="table-compact">
-    <tr>
-      <td>TS in %</td>
-      <td class={tsColor}>HK</td>
-    </tr>
-    <tr>
-      <td>Pansenverfügbarer Anteil:</td>
-      <td class={pansenColor}>HK</td>
-    </tr>
-    <tr>
-      <td>Zucker und Stärke</td>
-      <td class={zuckerStärkeColor}>HK</td>
-    </tr>
-  </table>
+<div class="flex justify-center">
+  <div class="card bg-base-100 shadow-xl mt-12 p-2">
+    <div class="overflow-x-auto">
+      <table id="t" class="table table-zebra table-compact">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Trockenmasse</th>
+            <th>Menge</th>
+            <th>TS in %</th>
+            <th>MJ NEL</th>
+            <th>XP</th>
+            <th>Stärke</th>
+            <th>best. Stärke</th>
+            <th>Zucker</th>
+            <th>NDF</th>
+            <th>Kosten</th>
+          </tr>
+        </thead>
+        <tbody id="tb">
+          <tr>
+            <td />
+            <td>{total}</td>
+            <td>HK</td>
+            <td class={tsColor}>{tsRes}</td>
+            <td class={mjColor}>{mjRes}</td>
+            <td class={xpColor}>{xpRes}</td>
+            <td class={stärkeColor}>{stärkeRes}</td>
+            <td class={bestStärkeColor}>{bestStärkeRes}</td>
+            <td class={zuckerColor}>{zuckerRes}</td>
+            <td class={ndfColor}>{ndfRes}</td>
+            <td>{kosten}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <table class="table-compact">
+        <tr>
+          <td>TS in %</td>
+          <td class={tsColor}>HK</td>
+        </tr>
+        <tr>
+          <td>Pansenverfügbarer Anteil:</td>
+          <td class={pansenColor}>HK</td>
+        </tr>
+        <tr>
+          <td>Zucker und Stärke</td>
+          <td class={zuckerStärkeColor}>HK</td>
+        </tr>
+      </table>
+    </div>
+  </div>
 </div>
 
 <style>
