@@ -21,36 +21,33 @@
 </script>
 
 <body>
-  <div class="container mx-auto my-auto max-w-lg rounded-lg p-4 bg-primary">
-    <div
-      class="grid grid-cols-2 gap-4 p-4 flex-grow mx-auto my-auto bg-secondary rounded-lg place-items-center"
-    >
-      <InputLabel name="Betrieb Name" holder="Name" />
-      <InputLabel name="Adresse" holder="Adresse" />
-      <InputLabel name="Inhaber" holder="Inhaber" />
-      <InputLabel name="Kontak" holder="Kontakt" />
-      <div class="form-control">
-        <div class="label">
-          <dix class="flex-1"> Anzahl Tiere </dix>
+  <div class="flex justify-center">
+    <div class="card bg-base-100 shadow-xl" />
+  </div>
+
+  <div class="flex justify-center mt-12 mb-12">
+    <div class="card w-5/6 bg-base-100 shadow-xl p-2">
+      <div class="flex justify-center lg:flex-row">
+        <div class="card bg-base-400 shadow-xl p-2">
+          <div
+            class="grid grid-cols-2 gap-4 p-4 flex-grow mx-auto my-auto rounded-lg place-items-center"
+          >
+            <InputLabel name="Betrieb Name" holder="Name" />
+            <InputLabel name="Adresse" holder="Adresse" />
+            <InputLabel name="Inhaber" holder="Inhaber" />
+            <InputLabel name="Kontakt" holder="Kontakt" />
+            <InputLabel name="Anzahl Trockensteher" holder="Anzahl Trockensteher" />
+            <InputLabel name="Anzahl melkende Kühe" holder="Anzahl melkende Kühe" />
+          </div>
         </div>
-      </div>
-      <div>
-        <input
-          type="text"
-          placeholder="Anzahl Trockenmeister"
-          class="input w-full max-w-xs border-zinc-900 my-2"
-        />
-        <input
-          type="text"
-          placeholder="Anzahl melkende Kühe"
-          class="input w-full max-w-xs border-zinc-900"
-        />
       </div>
     </div>
   </div>
 
-  <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-secondary rounded-lg place-items-evenly">
-    <button class="btn bg-green-600 w">Speichern</button>
-    <button class="btn bg-red-600">Löschen</button>
+  <div class="flex justify-center ml-12 mr-12">
+    <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
+      <button class="btn bg-green-600 w">Speichern</button>
+      <button class="btn bg-red-600">Löschen</button>
+    </div>
   </div>
 </body>
