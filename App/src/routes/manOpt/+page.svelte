@@ -261,7 +261,7 @@
 </script>
 
 <div class="flex justify-center">
-  <div class="card bg-base-100 shadow-xl mt-12 p-2">
+  <div class="card bg-base-100 shadow-xl mt-12 p-4">
     <div class="overflow-x-auto">
       <table id="t" class="table table-zebra table-compact">
         <thead>
@@ -297,20 +297,22 @@
       </table>
     </div>
     <div>
-      <table class="table-compact">
-        <tr>
-          <td>TS in %</td>
-          <td class={tsColor}>HK</td>
-        </tr>
-        <tr>
-          <td>Pansenverfügbarer Anteil:</td>
-          <td class={pansenColor}>HK</td>
-        </tr>
-        <tr>
-          <td>Zucker und Stärke</td>
-          <td class={zuckerStärkeColor}>HK</td>
-        </tr>
-      </table>
+      <div class="flex justify-center p-12">
+        <table class="table-compact">
+          <tr>
+            <td>TS in %</td>
+            <td class={tsColor}>HK</td>
+          </tr>
+          <tr>
+            <td>Pansenverfügbarer Anteil:</td>
+            <td class={pansenColor}>HK</td>
+          </tr>
+          <tr>
+            <td>Zucker und Stärke</td>
+            <td class={zuckerStärkeColor}>HK</td>
+          </tr>
+        </table>
+      </div>
     </div>
   </div>
 </div>
