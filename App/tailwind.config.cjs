@@ -2,7 +2,15 @@
 module.exports = {
   content: ['./src/**/*.{html,js,svelte,ts}'],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        some: {
+          random: {
+            color: '#123456'
+          }
+        }
+      }
+    }
   },
-  plugins: [require("daisyui")],
-}
+  plugins: [require('daisyui')]
+};
