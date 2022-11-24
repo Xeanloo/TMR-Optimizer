@@ -1,11 +1,41 @@
-<script>
+<script lang="ts">
   import '../app.css';
-  import { backLink } from '$lib/stores';
-  import { page } from '$app/stores';
-  import MdArrowBack from 'svelte-icons/md/MdArrowBack.svelte';
-  import PageTransition from '$lib/components/layout/pageTransition.svelte';
+  import { page } from '$lib/stores';
+  import type { Page } from '$lib/types/view';
+  const pages: {
+    name: string;
+    href: string;
+    pageId: Page;
+  }[] = [
+    {
+      name: 'Home',
+      href: '/',
+      pageId: 'home'
+    },
+    {
+      name: 'Futtermittel',
+      href: '/futtermittel',
+      pageId: 'futtermittel'
+    },
+    {
+      name: 'Betrieb',
+      href: '/betrieb',
+      pageId: 'betrieb'
+    },
+    {
+      name: 'Optimieren',
+      href: '/optimieren',
+      pageId: 'optimieren'
+    },
+    {
+      name: 'Manuelle Optimierung',
+      href: '/manOpt',
+      pageId: 'manOpt'
+    }
+  ];
 </script>
 
+<!--
 <nav class="navbar bg-gray-100 p-1">
   <div class="navbar-start ml-5">
     <a class="px-5 py-1 mt-2 border rounded-lg bg-gray-500 text-white" href="/">Home</a>
@@ -44,5 +74,16 @@
       </li>
     </ul>
   </div>
-</nav>
+</nav>-->
+
+<div class="navbar bg-primary text-primary-content sticky top-0 z-40">
+  <div class="navbar-start px-4">
+    <a class="btn btn-ghost" href="/">TMR Optimizer</a>
+  </div>
+  <div class="navbar-end flex gap-4 px-4">
+    {#each pages as p}
+      <a class={$page == p.pageId ? 'underline' : ''} href={p.href}>{p.name}</a>
+    {/each}
+  </div>
+</div>
 <slot />

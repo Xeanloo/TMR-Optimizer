@@ -145,7 +145,7 @@
   };
   const futtermittel = [mais, gras1, gras2, stroh, eiweißSoja, körnermais, futterfett];
 
-  onMount(() => {
+  /*onMount(() => {
     var tableBody = document.getElementById('tb');
 
     //fill table with values of the futtermittel
@@ -187,7 +187,7 @@
 
       tableBody?.appendChild(row);
     });
-  });
+  });*/
 </script>
 
 <div class="overflow-x-auto">
