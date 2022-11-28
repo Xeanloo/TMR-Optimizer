@@ -35,7 +35,7 @@ XP = [78,183,158,
       392, 106,200,
         145,0,
       ]
-Starke = [331, 21 ,0,
+Staerke = [331, 21 ,0,
           0,0,0,
           0,0, 66,
           0,694,320,
@@ -59,7 +59,7 @@ NDF = [368,386,558,
        303,76,260,
        198,0,
        ]
-jiage = [3.8, 4.8, 4.2,
+price = [3.8, 4.8, 4.2,
          10,5.7,1.2,
          31.95,10, 16,
         16,15,21,
@@ -71,8 +71,8 @@ index_temp = [1,1,1,
               1,1,1,
               1,1]
 
-## 个体编码 - 二进制编码
-geneLength = int(len(jiage))
+## Individual Encoding - Binary Encoding
+geneLength = int(len(price))
 toolbox = base.Toolbox()
 # toolbox.register('genBinary', random.randint, 0, 1)
 
@@ -86,13 +86,13 @@ toolbox.register('genBinary', random.randint, 0, 1000)
 toolbox.register('individual', tools.initRepeat, creator.Individual,toolbox.genBinary, geneLength)
 
 ## evaluation function
-# jiage = [3.8, 4.8, 4.2]
+# price = [3.8, 4.8, 4.2]
 # danbai_hl = [0.35, 0.33, 0.3]
 # MJ_NEL = [7,8,5]
 # NDF = [370,380,560]
 # XP = [80,180,150]
 # Zucker = [60, 80 ,10]
-# Starke = [330, 20 ,5]
+# Staerke = [330, 20 ,5]
 # best = [0.2, 0.4 ,0.1]
 # index_temp = [1,1,0]
 
@@ -109,13 +109,13 @@ toolbox.register('individual', tools.initRepeat, creator.Individual,toolbox.genB
 
 def evaluate(ind):
     # price
-    return (np.sum(np.asarray(jiage)*np.asarray(ind)))/float(sum(np.asarray(ind))),
+    return (np.sum(np.asarray(price)*np.asarray(ind)))/float(sum(np.asarray(ind))),
 toolbox.register('evaluate', evaluate)
 
 ## Apply punishment
 def feasible(ind, W=40):
     '''Feasibility function to determine if satisfies the total pack weight constraint'''
-    weightSum = np.sum(np.asarray(jiage)*np.asarray(ind))
+    weightSum = np.sum(np.asarray(price)*np.asarray(ind))
     # total weight
     z_kg = np.sum(np.asarray(ind))
     # For the first constraint: TS Gehalt der TMR in %
@@ -123,7 +123,7 @@ def feasible(ind, W=40):
     # Because it is a percentage
     # [(5*35%+3*33%+7*30%)/(5+3+7)]*100 = [(1.75+0.99+2.1)/15]*100=32.3
     # Our range is 32-40, 32.3 is in the range, OK
-    yueshu1 = ((np.sum(np.asarray(danbai_hl) * np.asarray(ind)))/z_kg)*100
+    constraint1 = ((np.sum(np.asarray(danbai_hl) * np.asarray(ind)))/z_kg)*100
 
     # 2nd constraint: Energiedichte in MJ
     # NEL / kg
@@ -133,7 +133,7 @@ def feasible(ind, W=40):
     # (1.75 * 7 + 0.99 * 8 + 2.1 * 5) / (1.75 + 0.99 + 2.1) = (12.25 + 7.92 + 10.5) / 4.84 = 6.34
     # Our range is 6 - 7, 6.34
     # Within the range, OK
-    yueshu2 = (np.sum(np.asarray(MJ_NEL, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg
+    constraint2 = (np.sum(np.asarray(MJ_NEL, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg
 
 
     # The third constraint: pe NDF in % pro kg TM
@@ -148,12 +148,13 @@ def feasible(ind, W=40):
     # Constraint 3 = 0.8*(np.sum(np.asarray(NDF) * np.asarray(ind))/1000/z_kg*100)*
     index_temp1  = [i for i, e in enumerate(index_temp) if e != 0]
 
-
+    #select the grundfutter
     list_temp11 = np.asarray(NDF) * np.asarray(ind)
     grundfutter_list = [list_temp11[i]for i in index_temp1]
 
-    yueshu3 = 0.8 * (np.sum(list_temp11) / 1000 / z_kg * 100) *(np.sum(grundfutter_list)/ 1000 / z_kg * 100) /(np.sum(list_temp11) / 1000 / z_kg * 100)
-    yueshu3 = 0.8*(np.sum(grundfutter_list)/ 1000 / z_kg * 100)
+    #die gegebene Formel fehlt eine Klammer
+    constraint3 = 0.8 * (np.sum(list_temp11) / 1000 / z_kg * 100) *(np.sum(grundfutter_list)/ 1000 / z_kg * 100) /(np.sum(list_temp11) / 1000 / z_kg * 100)
+    constraint3 = 0.8*(np.sum(grundfutter_list)/ 1000 / z_kg * 100)
 
 
 
@@ -165,21 +166,21 @@ def feasible(ind, W=40):
     # The weight of the dry matter of each feed multiplied by XP, all added together, divided by 1000 times the product of the total weight of dry matter, multiplied by 100
     # [(1.75*80+0.99*180+2.1*150)/(1000*4.84)]*100=[(140+178.2+315)/4840]*100=13.0
     # Our range is 13-15, 13.0 is in the range, OK
-    yueshu4 = (np.sum(np.asarray(XP, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
+    constraint4 = (np.sum(np.asarray(XP, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
 
 
     # Fifth constraint: Zucker in % pro kg TM (sugar)
     # The weight of dry matter of each feed multiplied by Zucker, all added together, divided by the product of 1000 times the total weight of dry matter, multiplied by 100
     # [(1.75*60+0.99*80+2.1*10)/(1000*4.84)]*100=[(105+79.2+21)/4840]*100=4.2
     # Our range is 2.5-5, 4.2 is in the range, OK
-    yueshu5 = (np.sum(np.asarray(Zucker, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
+    constraint5 = (np.sum(np.asarray(Zucker, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
 
     # Sixth constraint: Stärke in % pro kg TM (starch)
     # The weight of the dry matter of each feed multiplied by Stärke, all added together, divided by 1000 times the product of the total weight of the dry matter, multiplied by 100
     # [(1.75*330+0.99*20+2.1*5)/(1000*4.84)]*100=[(577.5+19.8+10.5)/4840]*100=12.6
     # Our range is 15-17, 12.6 is not in the range, not OK The constraint is not reasonable
-    yueshu6 = (np.sum(np.asarray(Starke, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
-    # yueshu6 = np.sum(np.multiply(Starke,ind))/z_kg/10
+    constraint6 = (np.sum(np.asarray(Staerke, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
+    # constraint6 = np.sum(np.multiply(Staerke,ind))/z_kg/10
 
 
     # Seventh constraint: best. stärke in %/kg TM
@@ -190,7 +191,7 @@ def feasible(ind, W=40):
     # The weight of the dry matter of each feed multiplied by best. Stärke, all added together, divided by 1000 times the product of the total weight of dry matter, multiplied by 100
     # [(1.75*66+0.99*8+2.1*0.5)/(1000*4.84)]*100=[(115.5+7.92+1.05)/4840]*100=2.6
     # Our range is 0-6, 2.6 is in the range, OK
-    yueshu7 = (np.sum(np.asarray(Starke, dtype='int64') * np.asarray(ind, dtype='int64') * np.asarray(best)))/z_kg/10
+    constraint7 = (np.sum(np.asarray(Staerke, dtype='int64') * np.asarray(ind, dtype='int64') * np.asarray(best)))/z_kg/10
 
 
 
@@ -198,7 +199,7 @@ def feasible(ind, W=40):
     # value of the fifth constraint Zucker in % pro kg TM (sugar) + value of the sixth constraint Stärke in % pro kg TM (starch)
     # 4.2 + 12.6 = 16.8
     # Our range is 0-20, 16.8 is in the range, OK
-    yueshu8 =  yueshu5 + yueshu6
+    constraint8 = constraint5 + constraint6
 
 
     # Ninth constraint: pansenverfügbarer Anteil der Stärke in % : 0-78
@@ -206,18 +207,18 @@ def feasible(ind, W=40):
     # the value of the sixth constraint Stärke in % pro kg TM (starch), multiplied by 100
     # [(12.6-2.6)/12.6]*100=[10/12.6]*100=79.4
     # Our range is 0-78, 79.4 is out of range and not OK
-    yueshu9 = (yueshu6 - yueshu7)/yueshu6 *100
+    constraint9 = (constraint6 - constraint7)/constraint6 *100
     # Constraint range
     # if weightSum >= 40:
-    if 35 <= yueshu1 <= 40 \
-            and 6 <= yueshu2 <= 100 \
-            and 0 <= yueshu3 <= 36\
-            and  13 <= yueshu4 <= 15 \
-            and 0 <= yueshu5 <= 6 \
-            and 0 <= yueshu6 <= 22\
-            and 0 <= yueshu7 <= 6\
-            and 0 <= yueshu8 <= 26\
-            and 0 <= yueshu9 <= 78:
+    if 35 <= constraint1 <= 40 \
+            and 6 <= constraint2 <= 100 \
+            and 0 <= constraint3 <= 36\
+            and 13 <= constraint4 <= 15 \
+            and 0 <= constraint5 <= 6 \
+            and 0 <= constraint6 <= 22\
+            and 0 <= constraint7 <= 6\
+            and 0 <= constraint8 <= 26\
+            and 0 <= constraint9 <= 78:
         return True
     return False
 # Death punishment, when an individual does not satisfy the total weight constraint, set its individual fitness to -10
@@ -230,11 +231,11 @@ toolbox.register('mate', tools.cxTwoPoint)
 toolbox.register('mutate', tools.mutFlipBit, indpb=0.5)
 
 # Generate ethnic groups
-popSize = 100
+popSize = 1000
 toolbox.register('population', tools.initRepeat, list, toolbox.individual)
 pop = toolbox.population(popSize)
 
-# 迭代数据
+# iterate data
 stats = tools.Statistics(key=lambda ind:ind.fitness.values)
 stats.register('max', np.max)
 stats.register('avg', np.mean)
@@ -289,7 +290,7 @@ print(logbook)
 ## result
 bestInd = tools.selBest(pop,1)[0]
 bestFit = bestInd.fitness.values[0]
-# weightSum = np.sum(np.asarray(jiage)*np.asarray(bestInd))
+# weightSum = np.sum(np.asarray(price)*np.asarray(bestInd))
 
 z_kg = np.sum(np.asarray(bestInd))
 
@@ -298,47 +299,46 @@ z_kg = np.sum(np.asarray(bestInd))
 print('Optimal solution: '+str(bestInd))
 
 
-zuiyoubili = np.asarray(bestInd)/np.sum(np.asarray(bestInd))
-print('The ratio of optimal solutions : '+str(zuiyoubili))
-print('Optimal solution ratio prices : '+str(np.sum(np.asarray(zuiyoubili)*np.asarray(jiage))))
+optimal_ratio = np.asarray(bestInd)/np.sum(np.asarray(bestInd))
+print('The ratio of optimal solutions : '+str(optimal_ratio))
+print('Optimal solution ratio prices : '+str(np.sum(np.asarray(optimal_ratio)*np.asarray(price))))
 print('Comprehensive prices: '+str(bestFit))
 
 
-yueshu1 = ((np.sum(np.asarray(danbai_hl) * np.asarray(bestInd))) / z_kg)*100
-print('Constraint1: '+str(yueshu1))
+constraint1 = ((np.sum(np.asarray(danbai_hl) * np.asarray(bestInd))) / z_kg)*100
+print('Constraint1: '+str(constraint1))
 
-yueshu2 = (np.sum(np.asarray(MJ_NEL) * np.asarray(bestInd))) / z_kg
-print('Constraint2: '+str(yueshu2))
+constraint2 = (np.sum(np.asarray(MJ_NEL) * np.asarray(bestInd))) / z_kg
+print('Constraint2: '+str(constraint2))
 
 index_temp1 = [i for i, e in enumerate(index_temp) if e != 0]
 list_temp11 = np.asarray(NDF) * np.asarray(bestInd)
 grundfutter_list = [list_temp11[i] for i in index_temp1]
-yueshu3 = 0.8 * (np.sum(grundfutter_list) / 1000 / z_kg * 100)
-# yueshu2 = (np.sum(np.asarray(MJ_NEL) * np.asarray(bestInd))) / z_kg
-print('Constraint3: '+str(yueshu3))
+constraint3 = 0.8 * (np.sum(grundfutter_list) / 1000 / z_kg * 100)
+# constraint2 = (np.sum(np.asarray(MJ_NEL) * np.asarray(bestInd))) / z_kg
+print('Constraint3: '+str(constraint3))
 
 
-yueshu4 = (np.sum(np.asarray(XP, dtype='int64') * np.asarray(bestInd, dtype='int64'))) / z_kg / 10
-print('Constraint4: '+str(yueshu4))
+constraint4 = (np.sum(np.asarray(XP, dtype='int64') * np.asarray(bestInd, dtype='int64'))) / z_kg / 10
+print('Constraint4: '+str(constraint4))
 
 
-yueshu5 = (np.sum(np.asarray(Zucker, dtype='int64') * np.asarray(bestInd, dtype='int64'))) / z_kg / 10
-print('Constraint5: '+str(yueshu5))
+constraint5 = (np.sum(np.asarray(Zucker, dtype='int64') * np.asarray(bestInd, dtype='int64'))) / z_kg / 10
+print('Constraint5: '+str(constraint5))
 
-yueshu6 = (np.sum(np.asarray(Starke, dtype='int64') * np.asarray(bestInd, dtype='int64'))) / z_kg / 10
-print('Constraint6: '+str(yueshu6))
-
-
-yueshu7 = (np.sum(
-    np.asarray(Starke, dtype='int64') * np.asarray(bestInd, dtype='int64') * np.asarray(best))) / z_kg / 10
-print('Constraint7: '+str(yueshu7))
-
-yueshu8 = yueshu5 + yueshu6
-print('Constraint8: '+str(yueshu8))
+constraint6 = (np.sum(np.asarray(Staerke, dtype='int64') * np.asarray(bestInd, dtype='int64'))) / z_kg / 10
+print('Constraint6: '+str(constraint6))
 
 
-yueshu9 = (yueshu6 - yueshu7) / yueshu6 * 100
-print('Constraint9: '+str(yueshu9))
+constraint7 = (np.sum(np.asarray(Staerke, dtype='int64') * np.asarray(bestInd, dtype='int64') * np.asarray(best))) / z_kg / 10
+print('Constraint7: '+str(constraint7))
+
+constraint8 = constraint5 + constraint6
+print('Constraint8: '+str(constraint8))
+
+
+constraint9 = (constraint6 - constraint7) / constraint6 * 100
+print('Constraint9: '+str(constraint9))
 
 
 ##Visualize the iterative process
