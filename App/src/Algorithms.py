@@ -304,6 +304,17 @@ print('The ratio of optimal solutions : '+str(optimal_ratio))
 print('Optimal solution ratio prices : '+str(np.sum(np.asarray(optimal_ratio)*np.asarray(price))))
 print('Comprehensive prices: '+str(bestFit))
 
+price100 = np.sum(np.asarray(optimal_ratio)*np.asarray(price))
+price = price100/100
+print('Futterkosten pro Tier&Tag: '+str(bestFit))
+
+z_wz = (np.sum(np.asarray(danbai_hl) * np.asarray(bestInd)))
+price2 = price / z_wz
+print('Futterkosten/kg TM=Futterkosten pro Tier&Tag/tm='+str(price2))
+
+
+
+
 
 constraint1 = ((np.sum(np.asarray(danbai_hl) * np.asarray(bestInd))) / z_kg)*100
 print('Constraint1: '+str(constraint1))
@@ -351,4 +362,4 @@ plt.ylabel('Fitness')
 plt.legend(loc='best')
 plt.show()
 
-## reslut
+## result
