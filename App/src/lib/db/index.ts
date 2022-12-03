@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import type { IBetrieb, IFuttermittel } from '$lib/types/db';
 
-export class DexieDB extends Dexie {
+export class DB extends Dexie {
     betriebe!: Dexie.Table<IBetrieb, number>;
     futtermittel!: Dexie.Table<IFuttermittel, number>;
 
