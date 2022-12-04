@@ -10,7 +10,7 @@ export const createFuttermittelDB = async (food: IFuttermittel): Promise<IFutter
     return { id, ...food };
 };
 
-//Patrik fragen was das hier macht
+//Pagination zum durchgehen
 export const listFuttermittelDB = async (page: number, pageSize: number, givenID: number): Promise<{ futtermittel: IFuttermittel[]; totalPages: number }> => {
     const res = await db.futtermittel
       .where('id')
@@ -40,17 +40,7 @@ export const listFuttermittelByBetrieb = async (page: number, pageSize: number, 
       };
 };
 
-//returns the Futtermittel with id == 0 where the setpoints are stored
-export const getSetPoints = async (): Promise<IFuttermittel> => {
-  const res = await db.futtermittel.get(0);
-  if (!res) {
-      throw new Error(`Futtermittel setpoints not stored.`);
-  }
-  return res;
-};
-
-
-//function to get a Futtermittel from the database by its id and return it
+//returns the Futtermittel for the given ID
 export const getFuttermittel = async (id: number): Promise<IFuttermittel> => {
     const res = await db.futtermittel.get(id);
     if (!res) {
