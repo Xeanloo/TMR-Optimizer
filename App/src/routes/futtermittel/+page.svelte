@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { listFuttermittelByBetrieb, createFuttermittelDB, updateFuttermittel, getFuttermittel } from '$lib/db/cowFood';
+  import { listFuttermittelByBetrieb, createFuttermittelDB, 
+          updateFuttermittel, getFuttermittel, deleteFuttermittel } from '$lib/db/cowFood';
   import type { IBetrieb, IFuttermittel } from '$lib/types/db';
   import { getBetriebByID } from '$lib/db/farmers';
   import { backLink } from '$lib/stores';
@@ -24,7 +25,8 @@
   let betrieb: IBetrieb | null = null;
   
   //vars to save input
-  let FuttmitName = '';
+  let futtmitName = '';
+  let futtmitId = -1;
   let ts = 0;
   let mjnel = 0;
   let xp = 0;
@@ -40,6 +42,8 @@
   let bestStaerke = 0;
   let meth = 0;
   let previousCache = 0;
+  let checkedVar = false;
+  let istKF = false;
  
   let selectedValue = '';
  
@@ -72,12 +76,14 @@
   }
 
   //set values of input fields to values of selected food
-  async function setValues(){
-    var selectedValue = await getSelectValue();
-    console.log('selectedValue: ' + selectedValue);
-    var selectedFood = await getFuttermittel(selectedValue);
+  async function setValues(id:number){
+    console.log('id: ' + id);
+    var selectedFood = await getFuttermittel(id);
     console.log('selectedFood: ' + selectedFood);
-    FuttmitName = selectedFood.name;
+    if(selectedFood.id !== undefined) {
+        futtmitId = selectedFood.id;
+    }
+    futtmitName = selectedFood.name;
     ts = selectedFood.tsInProzent;
     mjnel = selectedFood.mjNEL;
     xp = selectedFood.xp;
@@ -93,6 +99,112 @@
     bestStaerke = selectedFood.bestStaerke;
     meth = selectedFood.meth;
     previousCache = selectedFood.mengeLetzteBerrechnung;
+    checkedVar = selectedFood.checked;
+    istKF = selectedFood.istKraftFutter;
+  }
+
+  //save input values to db if id is set, else create new food
+  async function saveFood(){
+    let food:IFuttermittel = {
+      id: futtmitId,
+      name: futtmitName,
+      tsInProzent: ts,
+      mjNEL: mjnel,
+      xp: xp,
+      lysin: lysin,
+      staerke: staerke,
+      zucker: zucker,
+      ndf: ndf,
+      rnb: rnb,
+      adl: adl,
+      euroProKG: preis,
+      eiweiß: eiweiß,
+      energiedichte: energiedichte,
+      bestStaerke: bestStaerke,
+      meth: meth,
+      mengeLetzteBerrechnung: previousCache,
+      betriebID: betriebId,
+      checked: checkedVar,
+      istKraftFutter: istKF
+    } 
+    if(futtmitId !== -1){
+      let food:IFuttermittel = {
+        id: futtmitId,
+        name: futtmitName,
+        tsInProzent: ts,
+        mjNEL: mjnel,
+        xp: xp,
+        lysin: lysin,
+        staerke: staerke,
+        zucker: zucker,
+        ndf: ndf,
+        rnb: rnb,
+        adl: adl,
+        euroProKG: preis,
+        eiweiß: eiweiß,
+        energiedichte: energiedichte,
+        bestStaerke: bestStaerke,
+        meth: meth,
+        mengeLetzteBerrechnung: previousCache,
+        betriebID: betriebId,
+        checked: checkedVar,
+        istKraftFutter: istKF
+      } 
+      await updateFuttermittel(food);
+    } else {
+      let food:IFuttermittel = {
+        name: futtmitName,
+        tsInProzent: ts,
+        mjNEL: mjnel,
+        xp: xp,
+        lysin: lysin,
+        staerke: staerke,
+        zucker: zucker,
+        ndf: ndf,
+        rnb: rnb,
+        adl: adl,
+        euroProKG: preis,
+        eiweiß: eiweiß,
+        energiedichte: energiedichte,
+        bestStaerke: bestStaerke,
+        meth: meth,
+        mengeLetzteBerrechnung: previousCache,
+        betriebID: betriebId,
+        checked: checkedVar,
+        istKraftFutter: istKF
+      } 
+      await createFuttermittelDB(food);
+      window.location.reload();
+    }
+  }
+
+  //Set values of input fields to default values if new food is created
+  async function selectFunction(){
+    let selectedValue = await getSelectValue();
+
+    if(selectedValue === -999){
+      futtmitId = -1;
+      futtmitName = '';
+      ts = 0;
+      mjnel = 0;
+      xp = 0;
+      lysin = 0;
+      staerke = 0;
+      zucker = 0;
+      ndf = 0;
+      rnb = 0;
+      adl = 0;
+      preis = 0;
+      eiweiß = 0;
+      energiedichte = 0;
+      bestStaerke = 0;
+      meth = 0;
+      previousCache = 0;
+      checkedVar = false;
+      istKF = false;
+    } else {
+      await setValues(selectedValue);
+    }
   }
  
   //page.set('futtermittel');
@@ -102,14 +214,14 @@
   <div class="card w-5/6 bg-base-100 shadow-xl items-center">
     <div class="flex justify-center">
       <select class="p-2 rounded-lg" name="Futtermittel" id="FuttMitDropdown" on:change={async () => {
-        await setValues();
+        await selectFunction();
         }}>
         {#each futtermitteln as futtmit}
           <option value={futtmit.id}>
             {futtmit.name}
           </option>
         {/each}
-        <option>Neue Futtermittel</option>
+        <option value="-999">Neue Futtermittel</option>
       </select>
       <div class="dropdown dropdown-hover">
         <!--------- OLD DROP DOWN MENU ------------>
@@ -130,15 +242,15 @@
           class="grid grid-cols-2 gap-4 flex-grow m-4 p-3 bg-base-100 rounded-lg place-items-center"
         >
           <!-------------------------- label for input name -------------------------->
-          <label class="label" for="FuttmitName">
+          <label class="label" for="futtmitName">
             Futtermittel Name
           </label>
           <input
             type="text"
-            id=FuttmitName
+            id=futtmitName
             placeholder="Name"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={FuttmitName}
+            bind:value={futtmitName}
           />
           <!-------------------------- label for input ts -------------------------->
           <label class="label" for="ts">
@@ -257,30 +369,16 @@
       <button 
         class="btn bg-green-600 mx-20"
         on:click={async () => {
-          await createFuttermittelDB({
-              betriebID: betriebId,
-              name: FuttmitName,
-              checked: false,
-              istKraftFutter: false,
-              tsInProzent: ts,
-              mjNEL: mjnel,
-              xp: xp,
-              lysin: lysin,
-              meth: meth,
-              staerke: staerke,
-              bestStaerke: bestStaerke,
-              zucker: zucker,
-              rnb: rnb,
-              ndf: ndf,
-              adl: adl,
-              energiedichte: energiedichte,
-              eiweiß: eiweiß,
-              euroProKG: preis,
-              mengeLetzteBerrechnung: previousCache
-          });
+          await saveFood();
         }} 
         >Speichern</button>
-      <button class="btn bg-red-600 mx-20">Löschen</button>
+      <button class="btn bg-red-600 mx-20"
+          on:click={async () => {
+            console.log('deleting futtmitId', futtmitId);
+            await deleteFuttermittel(futtmitId);
+            window.location.reload();
+          }}
+        >Löschen</button>
     </div>
     <button on:click={async () => listFuttermittelByBetrieb(betriebId)} class="btn-secondary p-2">List all Betriebe in Console</button>
   </div>
