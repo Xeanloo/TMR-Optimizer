@@ -3,7 +3,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 from deap import base, tools, creator, algorithms
 import random
+import argparse
 
+parser = argparse.ArgumentParser()
+parser.add_argument('--data', type=str, default="")
+
+config = parser.parse_args()
+print(config.data)
 # params = {
 #     'font.family': 'serif',
 #     'figure.dpi': 300,
@@ -160,7 +166,7 @@ def feasible(ind, W=40):
 
 
 
-    # Fourth constraint: XP, Eiweiß in % pro kg TM
+    # Fourth constraint: XP, Eiweiss in % pro kg TM
 
 
     # The weight of the dry matter of each feed multiplied by XP, all added together, divided by 1000 times the product of the total weight of dry matter, multiplied by 100
@@ -175,36 +181,36 @@ def feasible(ind, W=40):
     # Our range is 2.5-5, 4.2 is in the range, OK
     constraint5 = (np.sum(np.asarray(Zucker, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
 
-    # Sixth constraint: Stärke in % pro kg TM (starch)
-    # The weight of the dry matter of each feed multiplied by Stärke, all added together, divided by 1000 times the product of the total weight of the dry matter, multiplied by 100
+    # Sixth constraint: Staerke in % pro kg TM (starch)
+    # The weight of the dry matter of each feed multiplied by Staerke, all added together, divided by 1000 times the product of the total weight of the dry matter, multiplied by 100
     # [(1.75*330+0.99*20+2.1*5)/(1000*4.84)]*100=[(577.5+19.8+10.5)/4840]*100=12.6
     # Our range is 15-17, 12.6 is not in the range, not OK The constraint is not reasonable
     constraint6 = (np.sum(np.asarray(Staerke, dtype='int64') * np.asarray(ind, dtype='int64')))/z_kg/10
     # constraint6 = np.sum(np.multiply(Staerke,ind))/z_kg/10
 
 
-    # Seventh constraint: best. stärke in %/kg TM
-    # Best. Stärke in %best per feed (used to %best per feed) = Stärke * %best
+    # Seventh constraint: best. staerke in %/kg TM
+    # Best. Staerke in %best per feed (used to %best per feed) = Staerke * %best
     # A: 330*20%=66
     # B: 20*40%=8
     # C: 5*10%=0.5
-    # The weight of the dry matter of each feed multiplied by best. Stärke, all added together, divided by 1000 times the product of the total weight of dry matter, multiplied by 100
+    # The weight of the dry matter of each feed multiplied by best. Staerke, all added together, divided by 1000 times the product of the total weight of dry matter, multiplied by 100
     # [(1.75*66+0.99*8+2.1*0.5)/(1000*4.84)]*100=[(115.5+7.92+1.05)/4840]*100=2.6
     # Our range is 0-6, 2.6 is in the range, OK
     constraint7 = (np.sum(np.asarray(Staerke, dtype='int64') * np.asarray(ind, dtype='int64') * np.asarray(best)))/z_kg/10
 
 
 
-    # First constraint: Zucker und Stärke in % pro kg TM
-    # value of the fifth constraint Zucker in % pro kg TM (sugar) + value of the sixth constraint Stärke in % pro kg TM (starch)
+    # First constraint: Zucker und Staerke in % pro kg TM
+    # value of the fifth constraint Zucker in % pro kg TM (sugar) + value of the sixth constraint Staerke in % pro kg TM (starch)
     # 4.2 + 12.6 = 16.8
     # Our range is 0-20, 16.8 is in the range, OK
     constraint8 = constraint5 + constraint6
 
 
-    # Ninth constraint: pansenverfügbarer Anteil der Stärke in % : 0-78
-    # The value of the sixth constraint Stärke in % pro kg TM (starch) minus the value of the seventh constraint best. stärke in %/kg TM, divided by the value of the sixth constraint
-    # the value of the sixth constraint Stärke in % pro kg TM (starch), multiplied by 100
+    # Ninth constraint: pansenverfuegbarer Anteil der Staerke in % : 0-78
+    # The value of the sixth constraint Staerke in % pro kg TM (starch) minus the value of the seventh constraint best. staerke in %/kg TM, divided by the value of the sixth constraint
+    # the value of the sixth constraint Staerke in % pro kg TM (starch), multiplied by 100
     # [(12.6-2.6)/12.6]*100=[10/12.6]*100=79.4
     # Our range is 0-78, 79.4 is out of range and not OK
     constraint9 = (constraint6 - constraint7)/constraint6 *100
