@@ -7,7 +7,7 @@
   import MdArrowForward from 'svelte-icons/md/MdArrowForward.svelte';
   //import { page } from '$lib/stores';
 
-  const pageSize = 2;
+  const pageSize = 10;
 
   let betriebe: IBetrieb[] = [];
   let page = 1;
@@ -26,7 +26,7 @@
   });
 
   async function addNewBetrieb() {
-    await addBetrieb({ name: 'Betriebsname', adresse: 'adresse', inhaber: 'inhaber', melkendeKühe: 69, trockenStehendeKühe: 0});
+    await addBetrieb({ name: 'Betriebsname', adresse: 'adresse', inhaber: 'inhaber', melkendeKühe: 0, trockenStehendeKühe: 0});
     const id = await getNewestBetriebID();
     console.log('typeof id:',typeof id);
     console.log('newID profile', id);

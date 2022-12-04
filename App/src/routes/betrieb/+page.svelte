@@ -11,6 +11,12 @@
   let betriebId: number;
   const pageSize = 1;
 
+  let name = '';
+  let adresse = '';
+  let inhaber = '';
+  let melkendeKuehe = 0;
+  let trockensteher = 0;
+
   // Variables for displaying tasks in a paginited way
   let betriebe: IBetrieb[] = [];
   let currentPage = 1;
@@ -26,22 +32,26 @@
     betriebe = res.betriebe;
     totalPages = res.totalPages;
   };
+
   
   //copy paste template
   onMount(async () => {
     backLink.set('/');
     betriebId = parseInt($page.url.searchParams.get('betriebId') || '0');
     betrieb = await getBetriebByID(betriebId);
-    await gotoPage(1);
+    //await gotoPage(1);
+    name = betrieb.name;
+    adresse = betrieb.adresse;
+    inhaber = betrieb.inhaber;
+    melkendeKuehe = betrieb.melkendeKühe;
+    trockensteher = betrieb.trockenStehendeKühe;
   });
 
-  let name = '';; 
-  let adresse = '';
-  let inhaber = '';
-  let melkendeKuehe = 0;
-  let trockensteher = 0;
+
 
 </script>
+
+
 
 <body>
   <div class="flex justify-center">
@@ -132,7 +142,14 @@
         });
       }}>
       Speichern</button>
-      <button class="btn bg-red-600">Löschen</button>
+      <button 
+      class="btn bg-red-600"
+      on:click={async () => {
+        await deleteBetriebDB(betriebId);
+        location.href='/';
+      }
+      }
+      >Löschen</button>
     </div>
   </div>
   <button 
@@ -146,5 +163,6 @@
         melkendeKühe: melkendeKuehe,
         trockenStehendeKühe: trockensteher
       });
+      location.href= '/futtermittel/?betriebId='+betriebId;
     }}>Speichern und weiter</button>
 </body>
