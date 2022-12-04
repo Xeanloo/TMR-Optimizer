@@ -1,0 +1,4 @@
+server-name: sarte.se.uni-hannover.de
+ip: 130.75.33.230
+nutzername: tmr-optimizer-1
+passwort: |)8&5CEsB2z_
