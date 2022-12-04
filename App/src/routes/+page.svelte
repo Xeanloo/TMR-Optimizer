@@ -2,7 +2,7 @@
   import { backLink } from '$lib/stores';
   import type { IBetrieb } from '$lib/types/db';
   import { onMount } from 'svelte';
-  import {listAllBetriebe, addBetrieb, getBetriebByID, listBetriebeDB, deleteAllBetriebDB} from '$lib/db/farmers';
+  import {listAllBetriebe, addBetrieb, getNewestBetriebID, listBetriebeDB, deleteAllBetriebDB} from '$lib/db/farmers';
   import Paginate from '$lib/components/layout/paginate.svelte';
   import MdArrowForward from 'svelte-icons/md/MdArrowForward.svelte';
   //import { page } from '$lib/stores';
@@ -25,6 +25,13 @@
     await gotoPage(1);
   });
 
+  async function addNewBetrieb() {
+    await addBetrieb({ name: 'Betriebsname', adresse: 'adresse', inhaber: 'inhaber', melkendeKühe: 69, trockenStehendeKühe: 0});
+    const id = await getNewestBetriebID();
+    console.log('typeof id:',typeof id);
+    console.log('newID profile', id);
+    location.href = 'betrieb/?betriebId=' + id;
+  }
 
 </script>
 
@@ -38,7 +45,7 @@
           <div>{betrieb.name}</div>
           <div>{betrieb.adresse}</div>
           <div>{betrieb.inhaber}</div>
-          <a class="btn btn-primary btn-circle" href="futtermittel/?betriebId={betrieb.id || 0}"
+          <a class="btn btn-primary btn-circle" href="betrieb/?betriebId={betrieb.id || 0}"
             ><MdArrowForward /></a
           >
         </div>
@@ -53,7 +60,7 @@
         }}
       />
       <button class="btn btn-primary mx-4" on:click={async () => {
-        addBetrieb({ name: 'Betriebsname', adresse: 'adresse', inhaber: 'inhaber', melkendeKühe: 0, trockenStehendeKühe: 0})
+        addNewBetrieb();
         }
       }>Neuer Betrieb</button>
     </div>

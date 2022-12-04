@@ -70,4 +70,11 @@ export const updateBetriebDB = async (betrieb: IBetrieb): Promise<IBetrieb> => {
 export const deleteAllBetriebDB = async (): Promise<void> => {
   await db.betriebe.clear();
 };
-  
+
+//get latest id as number from the database, return -1 if no id exists
+export const getNewestBetriebID = async (): Promise<number | undefined> => {
+  const res = await db.betriebe.orderBy('id').last();
+  if (typeof res === 'undefined')
+    return -1;
+  return res['id'];
+}
