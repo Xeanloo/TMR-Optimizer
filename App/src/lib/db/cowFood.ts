@@ -31,6 +31,7 @@ export const listFuttermittelByBetrieb = async (givenBetriebID: number): Promise
         .where('betriebID')
         .equals(givenBetriebID)
         .toArray();
+      console.log('Futtermitteln', res);
       //const itemCount = await db.futtermittel.count();
       return res;
 };
