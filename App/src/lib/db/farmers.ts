@@ -7,6 +7,7 @@ export const addBetrieb = async (betrieb: IBetrieb): Promise<IBetrieb> => {
       throw new Error('You cannot specify an id when creating a betrieb');
     }
     const id = await db.betriebe.add(betrieb);
+    console.log('Created profile with id', id);
     return { id, ...betrieb };
 };
 
@@ -47,6 +48,7 @@ export const listAllBetriebe = async (page: number, pageSize: number, name: stri
 //function to get all Betriebe from the database and return them as an array
 export const listBetriebeDB = async (): Promise<IBetrieb[]> => {
     const res = await db.betriebe.toArray();
+    console.log('Betriebe', res);
     return res;
 };
 
@@ -64,5 +66,8 @@ export const updateBetriebDB = async (betrieb: IBetrieb): Promise<IBetrieb> => {
     return betrieb;
 };
 
-  
+//deletes all Betriebe from the database
+export const deleteAllBetriebDB = async (): Promise<void> => {
+  await db.betriebe.clear();
+};
   
