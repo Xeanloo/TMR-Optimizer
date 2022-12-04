@@ -83,28 +83,73 @@ export class Futtermittel implements IFuttermittel{
     mengeLetzteBerrechnung: number;
 
     //constructor for a Futtermittel object
-    constructor(betriebID: number, name: string, checked: boolean, istKraftFutter: boolean, tsInProzent: number, mjNEL: number,
-        xp: number, lysin: number, meth: number, staerke: number, bestStaerke: number, zucker: number, rnb: number, ndf: number, adl: number, energiedichte: number,
+    constructor(betriebID: number, name: string, checked: boolean, istKraftFutter: boolean, tsInProzent: number, 
+        mjNEL: number, ndf: number, xp: number, zucker: number, staerke: number, bestStaerke: number, 
+        lysin: number, meth: number, rnb: number, adl: number, energiedichte: number,
         eiweiß: number, euroProKG: number, id?: number){
         if (id) this.id = id;
         this.betriebID = betriebID;
         this.name = name;
         this.checked = checked;
         this.istKraftFutter = istKraftFutter;
+        
         this.tsInProzent = tsInProzent;
         this.mjNEL = mjNEL;
+        this.ndf = ndf;  //
         this.xp = xp;
-        this.lysin = lysin;
-        this.meth = meth;
+        this.zucker = zucker; //
         this.staerke = staerke;
         this.bestStaerke = bestStaerke;
-        this.zucker = zucker;
+        
+        this.lysin = lysin;
+        this.meth = meth;
         this.rnb = rnb;
-        this.ndf = ndf;
         this.adl = adl;
         this.energiedichte = energiedichte;
         this.eiweiß = eiweiß;
-        this. euroProKG = euroProKG;
+        this.euroProKG = euroProKG;
         this.mengeLetzteBerrechnung = 0; //New futtermittel con not be used in a calculation yet
+    }
+}
+
+export interface ISetPoint{
+    id?: number;
+    bezeichnung: string;
+    tsGehalt: number;
+    energiedichteMJ: number;
+    peNDF: number;
+    xPEiweiß: number;
+    zucker: number;
+    staerke: number;
+    bestStaerke: number;
+    zuckerUndStaerke: number;
+    pansenverfügbarerAnteilDerStaerke: number;
+}
+
+export class Setpoint implements ISetPoint{
+    id?: number;
+    bezeichnung: string;
+    tsGehalt: number;
+    energiedichteMJ: number;
+    peNDF: number;
+    xPEiweiß: number;
+    zucker: number;
+    staerke: number;
+    bestStaerke: number;
+    zuckerUndStaerke: number;
+    pansenverfügbarerAnteilDerStaerke: number;
+
+    constructor(bezeichnung: string, tsGehalt: number, energiedichteMJ: number, peNDF: number, xPEiweiß: number, zucker: number, staerke: number, bestStaerke: number, zuckerUndStaerke: number, pansenverfügbarerAnteilDerStaerke: number, id?: number){
+        this.bezeichnung = bezeichnung;
+        this.tsGehalt = tsGehalt;
+        this.energiedichteMJ = energiedichteMJ;
+        this.peNDF = peNDF;
+        this.xPEiweiß = xPEiweiß;
+        this.zucker = zucker;
+        this.staerke = staerke;
+        this.bestStaerke = bestStaerke;
+        this.zuckerUndStaerke = zuckerUndStaerke;
+        this.pansenverfügbarerAnteilDerStaerke = pansenverfügbarerAnteilDerStaerke;
+        if (id) this.id = id;
     }
 }
