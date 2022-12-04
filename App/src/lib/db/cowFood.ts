@@ -26,18 +26,13 @@ export const listFuttermittelDB = async (page: number, pageSize: number, givenID
 };
 
 //returns an array of Futtermittel for the given Betrieb by its IDS
-export const listFuttermittelByBetrieb = async (page: number, pageSize: number, givenBetriebID: number): Promise<{ futtermittel: IFuttermittel[]; totalPages: number }> => {
+export const listFuttermittelByBetrieb = async (givenBetriebID: number): Promise<IFuttermittel[]> => {
       const res = await db.futtermittel
         .where('betriebID')
         .equals(givenBetriebID)
-        .offset(page * pageSize)
-        .limit(pageSize)
         .toArray();
-      const itemCount = await db.futtermittel.count();
-      return {
-        futtermittel: res,
-        totalPages: Math.ceil(itemCount / pageSize)
-      };
+      //const itemCount = await db.futtermittel.count();
+      return res;
 };
 
 //returns the Futtermittel with id == 0 where the setpoints are stored
