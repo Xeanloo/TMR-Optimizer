@@ -6,6 +6,7 @@
     ResultColorsManOpt
   } from '$lib/types/view';
   import { onMount } from 'svelte';
+  import { betriebsID } from '$lib/stores';
 
   //define additional colors
   const successColor = 'bg-success text-success-content';
@@ -150,7 +151,7 @@
 
   //updates cellcolors based on current values in result and norms
   //returns ResultColorsManOpt
-  function UpdateColors() {
+  function UpdateColors(): ResultColorsManOpt {
     let resCol: ResultColorsManOpt = {
       tm: errorColor,
       menge: errorColor,
@@ -202,7 +203,7 @@
 
   //updates all dynamic values based on elements in futterMittleListe and current input
   //returns ResultManOpt
-  function CalculateValues() {
+  function CalculateValues(): ResultManOpt {
     //create new result to return later
     let res: ResultManOpt = {
       tm: 0,
@@ -360,6 +361,8 @@
     resultColors = UpdateColors();
   });
 </script>
+
+<p>Aktuelle BetriebID: {$betriebsID}</p>
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">

@@ -5,7 +5,7 @@
     FuttermittelManOpt,
     FuttermittelManOptWerte
   } from '$lib/types/view';
-  import { page } from '$lib/stores';
+  import { pageId } from '$lib/stores';
 
   //Function that calculates the total values
   const calculateValues = (
@@ -127,7 +127,7 @@
     }
   ];
 
-  page.set('manOpt');
+  pageId.set('manOpt');
 </script>
 
 <div class="flex justify-center mt-12">

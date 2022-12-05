@@ -1,6 +1,6 @@
 <script lang="ts">
   import InputLabel from '$lib/components/inputLabel.svelte';
-  import { page } from '$lib/stores';
+  import { pageId } from '$lib/stores';
 
   let placeholder = 'Futtermittel';
   let options = [
@@ -19,7 +19,7 @@
   ];
 
   let selectedValue = '';
-  page.set('futtermittel');
+  pageId.set('futtermittel');
 </script>
 
 <div class="flex justify-center mt-12 mb-12">

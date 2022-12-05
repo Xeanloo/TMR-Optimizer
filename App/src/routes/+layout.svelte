@@ -1,7 +1,11 @@
 <script lang="ts">
   import '../app.css';
-  import { page } from '$lib/stores';
+  import { pageId, betriebsIDQueryParam, betriebsID } from '$lib/stores';
   import type { Page } from '$lib/types/view';
+
+  export let data: { betriebsId: string | null };
+  betriebsID.set(data.betriebsId);
+
   const pages: {
     name: string;
     href: string;
@@ -82,7 +86,9 @@
   </div>
   <div class="navbar-end flex gap-4 px-4">
     {#each pages as p}
-      <a class={$page == p.pageId ? 'underline' : ''} href={p.href}>{p.name}</a>
+      <a class={$pageId == p.pageId ? 'underline' : ''} href="{p.href}{$betriebsIDQueryParam}"
+        >{p.name}</a
+      >
     {/each}
   </div>
 </div>

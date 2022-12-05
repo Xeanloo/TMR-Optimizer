@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { page } from '$lib/stores';
+  import { pageId } from '$lib/stores';
 
-  page.set('optimieren');
+  pageId.set('optimieren');
 </script>
 
 <h1>opt</h1>
