@@ -10,6 +10,7 @@
         <label tabindex="0" class="btn m-1">Betriebauswahl</label>
         <ul tabindex="0" class="p-2 shadow menu dropdown-content bg-base-100 rounded-box w-52">
           <li>
+            <!-- sets betriebsID in page Store on click-->
             <button
               on:click={() => {
                 betriebsID.set('betrieb1');

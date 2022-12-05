@@ -3,6 +3,7 @@
   import { pageId, betriebsIDQueryParam, betriebsID } from '$lib/stores';
   import type { Page } from '$lib/types/view';
 
+  // set betriebsID from query param
   export let data: { betriebsId: string | null };
   betriebsID.set(data.betriebsId);
 
