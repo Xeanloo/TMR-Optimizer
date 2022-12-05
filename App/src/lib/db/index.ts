@@ -11,7 +11,7 @@ export class DB extends Dexie {
 
     constructor() {
         super('DB');
-        this.version(1).stores({
+        this.version(2).stores({
             betriebe: '++id, name, adresse, inhaber, melkendeKühe, trockenstehendeKühe',       
             futtermittel: '++id , betriebID , name, checked, istKraftFutter, tsInProzent, mjNEL, xp, lysin, meth, staerke, bestStaerke, zucker, rnb, ndf, adl, energiedichte, eiweiß, euroProKG, mengeLetzteBerrechnung',
             setPoints: 'id++, bezeichnung, tsGehalt, energiedichteMJ, peNDF, xPEiweiß, zucker, staerke, bestStaerke, zuckerUndStaerke, pansenverfügbarerAnteilDerStaerke'
