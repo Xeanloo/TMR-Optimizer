@@ -3,9 +3,9 @@ import type { IFuttermittel } from '$lib/types/db';
 
 //adds a new Futtermittel to the database
 export const createFuttermittelDB = async (food: IFuttermittel): Promise<IFuttermittel> => {
-    if (food.id) {
-      throw new Error('You cannot specify an id when creating a Futtermittel');
-    }
+    //if (food.id) {
+    //  throw new Error('You cannot specify an id when creating a Futtermittel');
+    //}
     const id = await db.futtermittel.add(food);
     return { id, ...food };
 };
@@ -25,8 +25,8 @@ export const listFuttermittelDB = async (page: number, pageSize: number, givenID
     };
 };
 
-//returns an array of Futtermittel for the given Betrieb by its IDS
-export const listFuttermittelByBetrieb = async (page: number, pageSize: number, givenBetriebID: number): Promise<{ futtermittel: IFuttermittel[]; totalPages: number }> => {
+//returns an array of Futtermittel for the given Betrieb by its IDS P stands for Pagination
+export const listFuttermittelByBetriebP = async (page: number, pageSize: number, givenBetriebID: number): Promise<{ futtermittel: IFuttermittel[]; totalPages: number }> => {
       const res = await db.futtermittel
         .where('betriebID')
         .equals(givenBetriebID)
@@ -38,6 +38,12 @@ export const listFuttermittelByBetrieb = async (page: number, pageSize: number, 
         futtermittel: res,
         totalPages: Math.ceil(itemCount / pageSize)
       };
+};
+
+//returns an array of Futtermittel without pagination for the given Betrieb
+export const listFuttermittelByBetrieb = async (id: number): Promise<IFuttermittel[]> => {
+  const res = await db.futtermittel.where('betriebID').equals(id).toArray();
+  return res;
 };
 
 //returns the Futtermittel for the given ID

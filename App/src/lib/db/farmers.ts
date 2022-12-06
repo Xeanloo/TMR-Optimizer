@@ -3,9 +3,9 @@ import type { IBetrieb } from '$lib/types/db';
 
 //adds an new Betrieb to the Database
 export const addBetrieb = async (betrieb: IBetrieb): Promise<IBetrieb> => {
-    if (betrieb.id) {
-      throw new Error('You cannot specify an id when creating a betrieb');
-    }
+    //if (betrieb.id) {
+    //  throw new Error('You cannot specify an id when creating a betrieb');
+    //}
     const id = await db.betriebe.add(betrieb);
     return { id, ...betrieb };
 };
