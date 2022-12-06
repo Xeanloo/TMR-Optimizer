@@ -46,13 +46,13 @@ export const initDatabase = async (): Promise<IBetrieb> => {
 
     addBetrieb(test);
 
-    addSetPoint(minMelkend);
+    addSetPoint(minMelkend, 2);
 
-    addSetPoint(maxMelkend);
+    addSetPoint(maxMelkend, 3);
 
-    addSetPoint(minTrockenstehend);
+    addSetPoint(minTrockenstehend, 0);
 
-    addSetPoint(maxTrockenstehend);
+    addSetPoint(maxTrockenstehend, 1);
 
     createFuttermittelDB(futter1);
 

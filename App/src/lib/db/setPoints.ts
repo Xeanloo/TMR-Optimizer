@@ -2,11 +2,11 @@ import db from '$lib/db';
 import type { ISetPoint } from '$lib/types/db';
 
 //adds a new setPoints to the database
-export const addSetPoint = async (sp: ISetPoint): Promise<ISetPoint> => {
+export const addSetPoint = async (sp: ISetPoint, index: number): Promise<ISetPoint> => {
     if (sp.id) {
       throw new Error('You cannot specify an id when creating a setPoints');
     }
-    const id = await db.setPoints.add(sp);
+    const id = await db.setPoints.add(sp, index);
     return { id, ...sp };
 };
 
