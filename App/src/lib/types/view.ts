@@ -7,6 +7,8 @@ interface Futtermittel<T> {
   bestStärke: T;
   zucker: T;
   ndf: T;
+  lysin: T;
+  meth: T;
   kosten: T;
 }
 

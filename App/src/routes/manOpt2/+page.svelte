@@ -115,7 +115,7 @@
         //convert input to int
         weight = parseFloat(weightStr);
         //check if weigth is a number and is bigger than 0
-        if (weight != NaN && weight > 0) {
+        if (!Number.isNaN(weight) && weight > 0) {
           break;
         }
       }
@@ -135,7 +135,7 @@
         //convert input to int
         fat = parseFloat(fatStr);
         //check if weigth is a number and is bigger than 0
-        if (fat != NaN && fat > 0) {
+        if (!Number.isNaN(fat) && fat > 0) {
           break;
         }
       }
@@ -281,6 +281,8 @@
     bestStärke: 0,
     zucker: 83,
     ndf: 396,
+    lysin: 0,
+    meth: 0,
     kosten: 4.8
   };
   const gras2: FuttermittelManOpt = {
@@ -293,6 +295,8 @@
     bestStärke: 0,
     zucker: 10,
     ndf: 558,
+    lysin: 0,
+    meth: 0,
     kosten: 4.2
   };
   const stroh: FuttermittelManOpt = {
@@ -305,6 +309,8 @@
     bestStärke: 0,
     zucker: 0,
     ndf: 811,
+    lysin: 0,
+    meth: 0,
     kosten: 1.2
   };
   const eiweißSoja: FuttermittelManOpt = {
@@ -317,6 +323,8 @@
     bestStärke: 0,
     zucker: 108,
     ndf: 0,
+    lysin: 0,
+    meth: 0,
     kosten: 16
   };
   const körnermais: FuttermittelManOpt = {
@@ -329,6 +337,8 @@
     bestStärke: 277.6,
     zucker: 19,
     ndf: 0,
+    lysin: 0,
+    meth: 0,
     kosten: 0
   };
   const futterfett: FuttermittelManOpt = {
@@ -341,6 +351,8 @@
     bestStärke: 0,
     zucker: 0,
     ndf: 0,
+    lysin: 0,
+    meth: 0,
     kosten: 0
   };
 
@@ -393,6 +405,8 @@
           <th>best. Stärke</th>
           <th>Zucker</th>
           <th>NDF</th>
+          <th>Lysin</th>
+          <th>Meth.</th>
           <th>Kosten</th>
         </tr>
         <tr>
@@ -406,6 +420,8 @@
           <td class={resultColors.bestStärke}>{result.bestStärke.toFixed(2)}</td>
           <td class={resultColors.zucker}>{result.zucker.toFixed(2)}</td>
           <td class={resultColors.ndf}>{result.ndf.toFixed(2)}</td>
+          <td />
+          <td />
           <td>{result.kosten.toFixed(2)}</td>
         </tr>
         {#each futterMittelListe as fm, i}
@@ -432,6 +448,8 @@
             <td>{fm.futterMittel.bestStärke.toFixed(2)}</td>
             <td>{fm.futterMittel.zucker.toFixed(2)}</td>
             <td>{fm.futterMittel.ndf.toFixed(2)}</td>
+            <td>{fm.futterMittel.lysin.toFixed(2)}</td>
+            <td>{fm.futterMittel.meth.toFixed(2)}</td>
             <td>{fm.futterMittel.kosten.toFixed(2)}</td>
           </tr>
         {/each}
