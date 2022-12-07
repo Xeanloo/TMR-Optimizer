@@ -13,14 +13,14 @@
             <!-- sets betriebsID in page Store on click-->
             <button
               on:click={() => {
-                betriebsID.set('betrieb1');
+                betriebsID.set(1);
               }}>Betrieb 1</button
             >
           </li>
           <li>
             <button
               on:click={() => {
-                betriebsID.set('betrieb2');
+                betriebsID.set(2);
               }}>Betrieb 2</button
             >
           </li>

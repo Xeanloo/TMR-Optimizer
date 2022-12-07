@@ -5,8 +5,11 @@
 
   // set betriebsID from query param
   export let data: { betriebsId: string | null };
-  betriebsID.set(data.betriebsId);
-
+  try {
+    betriebsID.set(data.betriebsId ? parseInt(data.betriebsId) : null);
+  } catch (e) {
+    betriebsID.set(null);
+  }
   const pages: {
     name: string;
     href: string;
