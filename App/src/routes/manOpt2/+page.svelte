@@ -7,6 +7,15 @@
   } from '$lib/types/view';
   import { onMount } from 'svelte';
   import { betriebsID } from '$lib/stores';
+  import { initDatabase } from '$lib/db';
+  import { listFuttermittelByBetrieb } from '$lib/db/cowFood';
+  import {
+    getSetPointsMaxMelkend,
+    getSetPointsMaxTrockensteher,
+    getSetPointsMinMelkend,
+    getSetPointsMinTrockensteher
+  } from '$lib/db/setPoints';
+  import type { IFuttermittel, ISetPoint } from '$lib/types/db';
 
   //define additional colors
   const successColor = 'bg-success text-success-content';
@@ -18,53 +27,15 @@
   let buttonLabel = 'Trockensteher';
 
   //saves norms for trockensteher, loaded from db in onMount()
-  let normsTrokensteher: NormsManOpt = {
-    tsMin: 35,
-    tsMax: 40,
-    mjMin: 5.9,
-    mjMax: 6.3,
-    xpMin: 13,
-    xpMax: 15,
-    stärkeMin: 15,
-    stärkeMax: 16.5,
-    bestStärkeMin: 0,
-    bestStärkeMax: 6,
-    zuckerMin: 2.5,
-    zuckerMax: 5,
-    ndfMin: 28,
-    ndfMax: 36,
-    pansenMin: 0,
-    pansenMax: 78,
-    zuckerStärkeMin: 0,
-    zuckerStärkeMax: 20
-  };
+  let normsTrokensteher: NormsManOpt;
 
   //saves norms for milchkühe, loaded form db in onMount()
-  let normsMilchkühe: NormsManOpt = {
-    tsMin: 35,
-    tsMax: 40,
-    mjMin: 6.9,
-    mjMax: 100,
-    xpMin: 15.8,
-    xpMax: 17.25,
-    stärkeMin: 0,
-    stärkeMax: 22,
-    bestStärkeMin: 0,
-    bestStärkeMax: 6,
-    zuckerMin: 0,
-    zuckerMax: 6,
-    ndfMin: 20,
-    ndfMax: 100,
-    pansenMin: 0,
-    pansenMax: 78,
-    zuckerStärkeMin: 0,
-    zuckerStärkeMax: 26
-  };
+  let normsMilchkühe: NormsManOpt;
 
-  //curently cosidered norm, default is trockensteher
-  let norms: NormsManOpt = normsTrokensteher;
+  //saves currently relevant norms, set in onMount()
+  let norms: NormsManOpt;
 
-  //save the result, overwritten at runtime from CalculateValues()
+  //save the result, overwritten at runtime from calculateValues()
   let result: ResultManOpt = {
     tm: 0,
     menge: 0,
@@ -80,8 +51,7 @@
     zuckerStärke: 0
   };
 
-  //saves the colors by field, overwritten at runtime from UpdateColors()
-
+  //saves the colors by field, overwritten at runtime from updateColors()
   let resultColors: ResultColorsManOpt = {
     tm: errorColor,
     menge: errorColor,
@@ -271,102 +241,74 @@
     return res;
   }
 
-  const gras1: FuttermittelManOpt = {
-    name: 'Grassilage 1',
-    istGrundfutter: true,
-    ts: 33.4,
-    mj: 6.82,
-    xp: 183,
-    stärke: 21,
-    bestStärke: 0,
-    zucker: 83,
-    ndf: 396,
-    lysin: 0,
-    meth: 0,
-    kosten: 4.8
-  };
-  const gras2: FuttermittelManOpt = {
-    name: 'Grassilage 2',
-    istGrundfutter: true,
-    ts: 30.1,
-    mj: 5.81,
-    xp: 158,
-    stärke: 0,
-    bestStärke: 0,
-    zucker: 10,
-    ndf: 558,
-    lysin: 0,
-    meth: 0,
-    kosten: 4.2
-  };
-  const stroh: FuttermittelManOpt = {
-    name: 'Stroh',
-    istGrundfutter: true,
-    ts: 86,
-    mj: 3.7,
-    xp: 39,
-    stärke: 0,
-    bestStärke: 0,
-    zucker: 0,
-    ndf: 811,
-    lysin: 0,
-    meth: 0,
-    kosten: 1.2
-  };
-  const eiweißSoja: FuttermittelManOpt = {
-    name: 'Eiweis Soja',
-    istGrundfutter: false,
-    ts: 87,
-    mj: 8.56,
-    xp: 483,
-    stärke: 66,
-    bestStärke: 0,
-    zucker: 108,
-    ndf: 0,
-    lysin: 0,
-    meth: 0,
-    kosten: 16
-  };
-  const körnermais: FuttermittelManOpt = {
-    name: 'Körnermais',
-    istGrundfutter: false,
-    ts: 88,
-    mj: 8.39,
-    xp: 106,
-    stärke: 694,
-    bestStärke: 277.6,
-    zucker: 19,
-    ndf: 0,
-    lysin: 0,
-    meth: 0,
-    kosten: 0
-  };
-  const futterfett: FuttermittelManOpt = {
-    name: 'Futterfett',
-    istGrundfutter: false,
-    ts: 85,
-    mj: 25,
-    xp: 0,
-    stärke: 0,
-    bestStärke: 0,
-    zucker: 0,
-    ndf: 0,
-    lysin: 0,
-    meth: 0,
-    kosten: 0
-  };
+  function normAdapter(min: ISetPoint, max: ISetPoint) {
+    const norm: NormsManOpt = {
+      tsMin: min.tsGehalt,
+      tsMax: max.tsGehalt,
+      mjMin: min.energiedichteMJ,
+      mjMax: max.energiedichteMJ,
+      xpMin: min.xPEiweiß,
+      xpMax: max.xPEiweiß,
+      stärkeMin: min.staerke,
+      stärkeMax: max.staerke,
+      bestStärkeMin: min.bestStaerke,
+      bestStärkeMax: max.bestStaerke,
+      zuckerMin: min.zucker,
+      zuckerMax: max.zucker,
+      ndfMin: min.peNDF,
+      ndfMax: max.peNDF,
+      pansenMin: min.pansenverfügbarerAnteilDerStaerke,
+      pansenMax: max.pansenverfügbarerAnteilDerStaerke,
+      zuckerStärkeMin: min.zuckerUndStaerke,
+      zuckerStärkeMax: max.zuckerUndStaerke
+    };
+    return norm;
+  }
+
+  function futtermittelAdapter(futtermittel: IFuttermittel) {
+    const newFutter: FuttermittelManOpt = {
+      name: futtermittel.name,
+      istGrundfutter: !futtermittel.istKraftFutter,
+      ts: futtermittel.tsInProzent,
+      mj: futtermittel.mjNEL,
+      xp: futtermittel.xp,
+      stärke: futtermittel.staerke,
+      bestStärke: futtermittel.bestStaerke,
+      zucker: futtermittel.zucker,
+      ndf: futtermittel.ndf,
+      adl: futtermittel.adl,
+      rnb: futtermittel.rnb,
+      lysin: futtermittel.lysin,
+      meth: futtermittel.meth,
+      kosten: futtermittel.euroProKG
+    };
+
+    return newFutter;
+  }
 
   //get relevant data from db and calcualtes first results
   onMount(async () => {
     //get norms from database
 
+    normsTrokensteher = normAdapter(
+      await getSetPointsMinTrockensteher(),
+      await getSetPointsMaxTrockensteher()
+    );
+    normsMilchkühe = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
+
     //get Futtermittel from database and add to list
-    futterMittelListe.push({ futterMittel: gras1, tm: 0, menge: 0 });
-    futterMittelListe.push({ futterMittel: gras2, tm: 0, menge: 0 });
-    futterMittelListe.push({ futterMittel: stroh, tm: 0, menge: 0 });
-    futterMittelListe.push({ futterMittel: eiweißSoja, tm: 0, menge: 0 });
-    futterMittelListe.push({ futterMittel: körnermais, tm: 0, menge: 0 });
-    futterMittelListe.push({ futterMittel: futterfett, tm: 0, menge: 0 });
+
+    let fml = await listFuttermittelByBetrieb(1);
+
+    for (let i = 0; i < fml.length; i++) {
+      futterMittelListe.push({
+        futterMittel: futtermittelAdapter(fml[i]),
+        tm: 0,
+        menge: 0
+      });
+    }
+    //curently cosidered norm, default is trockensteher
+    norms = normsTrokensteher;
 
     //update displayed results and colors
     result = CalculateValues();
@@ -375,6 +317,11 @@
 </script>
 
 <p>Aktuelle BetriebID: {$betriebsID}</p>
+<button
+  on:click={async () => {
+    await initDatabase();
+  }}>init db</button
+>
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
@@ -405,6 +352,8 @@
           <th>best. Stärke</th>
           <th>Zucker</th>
           <th>NDF</th>
+          <th>ADL</th>
+          <th>RNB</th>
           <th>Lysin</th>
           <th>Meth.</th>
           <th>Kosten</th>
@@ -420,6 +369,8 @@
           <td class={resultColors.bestStärke}>{result.bestStärke.toFixed(2)}</td>
           <td class={resultColors.zucker}>{result.zucker.toFixed(2)}</td>
           <td class={resultColors.ndf}>{result.ndf.toFixed(2)}</td>
+          <td />
+          <td />
           <td />
           <td />
           <td>{result.kosten.toFixed(2)}</td>
@@ -448,6 +399,8 @@
             <td>{fm.futterMittel.bestStärke.toFixed(2)}</td>
             <td>{fm.futterMittel.zucker.toFixed(2)}</td>
             <td>{fm.futterMittel.ndf.toFixed(2)}</td>
+            <td>{fm.futterMittel.adl.toFixed(2)}</td>
+            <td>{fm.futterMittel.rnb.toFixed(2)}</td>
             <td>{fm.futterMittel.lysin.toFixed(2)}</td>
             <td>{fm.futterMittel.meth.toFixed(2)}</td>
             <td>{fm.futterMittel.kosten.toFixed(2)}</td>
