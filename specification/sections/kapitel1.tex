@@ -1,0 +1,71 @@
+\section{Mission des Projekts}
+
+\subsection{Erläuterung des zu lösenden Problems}
+
+Ein wesentlicher Bestandteil der Erhaltung der Gesundheit von Tieren ist die optimale Fütterung.
+Da jedoch Futtermittel und der Nährstoffbedarf sich ständig ändern, ist eine regelmäßige Neuberechnung der Nährwerte wichtig.
+Die bloße Anzahl der zu betrachtenden Nährstoffe macht eine Berechnung von Hand quasi unmöglich.
+
+Da bei größeren Betrieben auch große Mengen an Futter verfüttert werden, ist auch die Preisoptimierung des Futters wichtig.
+Wenige Cent pro Kilo können da schon große Preisunterschiede in der Endrechnung machen.
+
+An diese Probleme soll der TMR-Optimizer ansetzen.
+
+\subsection{Wünsche und Prioritäten des Kunden}
+	Es folgen die Wünsche des Kunden, nach absteigender Priorität geordnet:
+	\begin{itemize}
+		\item Desktopanwendung für Windows 10/11 Gerät (8GB RAM)
+		\item Seite zur Zusammenstellung der Futtermittel (10-15 Futtermittel + Wasser)
+		\item Preise für Futtermittel (Euro pro Kilogramm) sollten eingegeben werden können
+		\item Ausgabe zu Informationen über Nährstoffe und Gesamtpreis der Futterration (ca. 10 Nährstoffe)
+		\item Unterscheidung zwischen melkenden Kühen und Trockenstehern.
+		\item Funktion zur Kostenoptimierung (Preis pro Kilo pro Kuh) der Futterration:
+		\begin{itemize}
+			\item Kostenoptimierung mit Nährstoffwert-Norm komplett im grünen Bereich
+			\item Kostenoptimierung mit Ausnutzung des gelben Bereichs der Nährstoffwert-Norm
+		\end{itemize}
+		\item Nach Berechnung: Bereitstellung einer Gesamtübersicht aller Nährstoffe (Berechnungsabweichung: manuell einstellbar; Orientierung an \SI{\pm5}{\percent})
+		\item Funktion zur Exportierung des Ergebnis (sehr wichtig; nur aufgrund der Abhängigkeiten weiter unten angesiedelt):
+		\begin{itemize}
+			\item Ergebnis \enquote{schön} aufbereitet
+			\item Einhaltung der Nährwert-Normen visuell dargestellt (Slider)
+			\item im PDF-Format
+		\end{itemize}
+		\item Ausgabe sowohl für nur eine Kuh, als auch für eine gewünschte Anzahl an Kühen
+		\item Letzte Berechnung soll unter Angabe von Betrieb gespeichert werden (Inhaber, Anzahl Tiere, Trockensteher / melkende Kühe, etc.)
+		\item Optional: Umstellung Grundfutter / Kraftfutter
+		% Nice-to-Have: Logo der Praxis ins Programm aufbauen.
+	\end{itemize}
+
+\subsection{Domänenbeschreibung}
+
+Das Programm wird zur Optimierung der Futterrationen verwendet.
+Das Programm wird in Windows 10/11 Gerät mit mindestens 8 GB RAM eingesetzt.
+Damit das Programm wartbar und erweiterbar bleibt, wird darauf geachtet, dass der Quellcode angemessen kommentiert und architektonisch sinnvoll strukturiert ist.
+
+\subsection{Maßnahmen zur Anforderungsanalyse}
+
+Zur Analyse der Anforderungen wurde einerseits der vom SE bereitgestellte Projekt-Zweiseiter genutzt, sowie andereseits mehrere Gespräche mit dem Kunden geführt.
+
+Aus dem Zweiseiter (s. Kapitel \ref{sec:anhang}) gehen vor allem die Punkte der Domänenbeschreibung und der Kernfunktionen des Programms hervor.
+Folgende gewünschte Kernfunktionen wurden dort beschrieben:
+\begin{itemize}
+	\item Optimierung der Futtermittelberechnung
+	\item Präsentation der Futterzusammensetzung
+	\item Datenspeicherung
+	\item Details zur Implementierung
+	\item weitere nicht-funktionale Anforderungen
+\end{itemize}
+und deren Priorisierung.
+
+Diese Punkte wurden als Grundlage für die Spezifikation genutzt.
+Mit dem Kunden wurden daraufhin noch einzelne Fragen geklärt und verschiedene Punkte spezifiziert.
+
+Außerdem wurden vom Kunden noch Anschauungsmaterialien zur Verfügung gestellt.
+Dazu gehörten unter anderem:
+\begin{itemize}
+	\item Formeln zur Berechnung der Nährstoffwerte
+	\item Muster zur PDF Exportierung des Ergebnisses
+	\item Nährstoffnormen für Trockensteher und melkende Kühe
+	\item Ein Beispiel, wie die Tierarzt-Praxis aktuell arbeitet (Excel-Tabelle)
+\end{itemize}

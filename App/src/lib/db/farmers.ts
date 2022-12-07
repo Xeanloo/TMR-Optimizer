@@ -1,0 +1,68 @@
+import db from '$lib/db';
+import type { IBetrieb } from '$lib/types/db';
+
+//adds an new Betrieb to the Database
+export const addBetrieb = async (betrieb: IBetrieb): Promise<IBetrieb> => {
+    //if (betrieb.id) {
+    //  throw new Error('You cannot specify an id when creating a betrieb');
+    //}
+    const id = await db.betriebe.add(betrieb);
+    return { id, ...betrieb };
+};
+
+//returns the Betrieb for the given ID
+export const getBetriebByID = async (id: number): Promise<IBetrieb> => {
+    let res: IBetrieb | undefined;
+    try {
+      res = await db.betriebe.get(id);
+    } catch (error) {
+      throw new Error(`Could not find Betrieb with id ${id}`);
+    }
+    if (!res) {
+      throw new Error(`Could not find Betrieb with id ${id}`);
+    }
+    return res;
+};
+
+//Patrik fragen was das hier macht
+export const listAllBetriebe = async (page: number, pageSize: number, name: string | undefined = undefined): Promise<{betriebe: IBetrieb[]; totalPages: number }> => {
+    const res = name
+      ? await db.betriebe
+          .where('name')
+          .startsWithIgnoreCase(name)
+          .offset(page * pageSize)
+          .limit(pageSize)
+          .toArray()
+      : await db.betriebe
+          .offset(page * pageSize)
+          .limit(pageSize)
+          .toArray();
+    const itemCount = await db.betriebe.count();
+    return {
+      betriebe: res,
+      totalPages: Math.ceil(itemCount / pageSize)
+    };
+};
+
+//function to get all Betriebe from the database and return them as an array
+export const listBetriebeDB = async (): Promise<IBetrieb[]> => {
+    const res = await db.betriebe.toArray();
+    return res;
+};
+
+//function to delete a Betrieb from the database
+export const deleteBetriebDB = async (id: number): Promise<void> => {
+    await db.betriebe.delete(id);
+};
+
+//function to update a Betrieb attribute in the database
+export const updateBetriebDB = async (betrieb: IBetrieb): Promise<IBetrieb> => {
+    if (!betrieb.id) {
+        throw new Error('You cannot update a Betrieb without an id');
+    }
+    await db.betriebe.update(betrieb.id, betrieb);
+    return betrieb;
+};
+
+  
+  
