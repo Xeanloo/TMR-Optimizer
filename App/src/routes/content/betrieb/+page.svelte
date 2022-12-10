@@ -4,7 +4,7 @@
   import { pageId } from '$lib/stores';
   import type { IBetrieb } from '$lib/types/db';
   import { getBetriebByID, listAllBetriebe } from '$lib/db/farmers';
-  import {addBetrieb, listBetriebeDB, deleteBetriebDB, updateBetriebDB} from '$lib/db/farmers';
+  import { addBetrieb, listBetriebeDB, deleteBetriebDB, updateBetriebDB } from '$lib/db/farmers';
   import db from '$lib/db';
   import { backLink } from '$lib/stores';
   import { onMount } from 'svelte';
@@ -34,7 +34,6 @@
     totalPages = res.totalPages;
   };
 
-  
   //copy paste template
   onMount(async () => {
     backLink.set('/');
@@ -48,12 +47,8 @@
     trockensteher = betrieb.trockenStehendeKühe;
   });
 
-
-
   pageId.set('betrieb');
 </script>
-
-
 
 <body>
   <div class="flex justify-center">
@@ -124,27 +119,28 @@
       <button
         class="btn bg-green-600"
         on:click={async () => {
-        await updateBetriebDB({
-          id: betriebId,
-          name: name,
-          adresse: adresse,
-          inhaber: inhaber,
-          melkendeKühe: melkendeKuehe,
-          trockenStehendeKühe: trockensteher
-        });
-      }}>
-      Speichern</button>
-      <button 
-      class="btn bg-red-600"
-      on:click={async () => {
-        await deleteBetriebDB(betriebId);
-        location.href='/';
-      }
-      }
-      >Löschen</button>
+          await updateBetriebDB({
+            id: betriebId,
+            name: name,
+            adresse: adresse,
+            inhaber: inhaber,
+            melkendeKühe: melkendeKuehe,
+            trockenStehendeKühe: trockensteher
+          });
+        }}
+      >
+        Speichern</button
+      >
+      <button
+        class="btn bg-red-600"
+        on:click={async () => {
+          await deleteBetriebDB(betriebId);
+          location.href = '/';
+        }}>Löschen</button
+      >
     </div>
   </div>
-  <button 
+  <button
     class="btn btn-primary"
     on:click={async () => {
       await updateBetriebDB({
@@ -155,6 +151,7 @@
         melkendeKühe: melkendeKuehe,
         trockenStehendeKühe: trockensteher
       });
-      location.href= '/futtermittel/?betriebId='+betriebId;
-    }}>Speichern und weiter</button>
+      location.href = '/content/futtermittel/?betriebId=' + betriebId;
+    }}>Speichern und weiter</button
+  >
 </body>
