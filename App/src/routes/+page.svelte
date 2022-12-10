@@ -48,6 +48,13 @@
   import { pageId, betriebsID, betriebsIDQueryParam } from '$lib/stores';
 </script>
 
+<!-- HOME PAGE NAVBAR-->
+<div class="navbar bg-primary text-primary-content sticky top-0 z-40">
+  <div class="navbar-start px-4">
+    <a class="btn btn-ghost" href="/">TMR Optimizer</a>
+  </div>
+</div>
+
 <div class="flex justify-center mt-12">
   <div class="card shadow-xl w-5/6 bg-base-300 p-4">
     <h1 class="w-full text-center text-3xl">Profiles</h1>
@@ -86,6 +93,7 @@
   </div>
 </div>
 
+<!-- ADD BETRIEB TEST -->
 <button
   on:click={async () => {
     if (true) {
