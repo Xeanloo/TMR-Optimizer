@@ -1,36 +1,59 @@
 <script lang="ts">
   import InputLabel from '$lib/components/inputLabel.svelte';
+  import { page } from '$app/stores';
   import { pageId } from '$lib/stores';
   import type { IBetrieb } from '$lib/types/db';
-  import { addBetrieb, listBetriebeDB, deleteBetriebDB, updateBetriebDB } from '$lib/db/farmers';
+  import { getBetriebByID, listAllBetriebe } from '$lib/db/farmers';
+  import {addBetrieb, listBetriebeDB, deleteBetriebDB, updateBetriebDB} from '$lib/db/farmers';
   import db from '$lib/db';
+  import { backLink } from '$lib/stores';
+  import { onMount } from 'svelte';
 
-  let placeholder = 'hello world';
-  let options = [
-    {
-      label: 'Option 1',
-      value: 'option1'
-    },
-    {
-      label: 'Option 2',
-      value: 'option2'
-    },
-    {
-      label: 'Option 3',
-      value: 'option3'
-    }
-  ];
-  let selectedValue = '';
+  let betriebId: number;
+  const pageSize = 1;
 
   let name = '';
   let adresse = '';
   let inhaber = '';
   let melkendeKuehe = 0;
   let trockensteher = 0;
-  let id = 0;
+
+  // Variables for displaying tasks in a paginited way
+  let betriebe: IBetrieb[] = [];
+  let currentPage = 1;
+  let totalPages = 1;
+
+  // Variables for showing profile state
+  let betrieb: IBetrieb | null = null;
+
+  //copy paste template
+  const gotoPage = async (p: number) => {
+    const res = await listAllBetriebe(p - 1, pageSize);
+    currentPage = p;
+    betriebe = res.betriebe;
+    totalPages = res.totalPages;
+  };
+
+  
+  //copy paste template
+  onMount(async () => {
+    backLink.set('/');
+    betriebId = parseInt($page.url.searchParams.get('betriebId') || '0');
+    betrieb = await getBetriebByID(betriebId);
+    //await gotoPage(1);
+    name = betrieb.name;
+    adresse = betrieb.adresse;
+    inhaber = betrieb.inhaber;
+    melkendeKuehe = betrieb.melkendeKühe;
+    trockensteher = betrieb.trockenStehendeKühe;
+  });
+
+
 
   pageId.set('betrieb');
 </script>
+
+
 
 <body>
   <div class="flex justify-center">
@@ -101,18 +124,37 @@
       <button
         class="btn bg-green-600"
         on:click={async () => {
-          await addBetrieb({
-            name: name,
-            adresse: adresse,
-            inhaber: inhaber,
-            melkendeKühe: melkendeKuehe,
-            trockenStehendeKühe: trockensteher
-          });
-        }}
-      >
-        Speichern</button
-      >
-      <button class="btn bg-red-600">Löschen</button>
+        await updateBetriebDB({
+          id: betriebId,
+          name: name,
+          adresse: adresse,
+          inhaber: inhaber,
+          melkendeKühe: melkendeKuehe,
+          trockenStehendeKühe: trockensteher
+        });
+      }}>
+      Speichern</button>
+      <button 
+      class="btn bg-red-600"
+      on:click={async () => {
+        await deleteBetriebDB(betriebId);
+        location.href='/';
+      }
+      }
+      >Löschen</button>
     </div>
   </div>
+  <button 
+    class="btn btn-primary"
+    on:click={async () => {
+      await updateBetriebDB({
+        id: betriebId,
+        name: name,
+        adresse: adresse,
+        inhaber: inhaber,
+        melkendeKühe: melkendeKuehe,
+        trockenStehendeKühe: trockensteher
+      });
+      location.href= '/futtermittel/?betriebId='+betriebId;
+    }}>Speichern und weiter</button>
 </body>

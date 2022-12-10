@@ -40,6 +40,17 @@ export const listFuttermittelByBetriebP = async (page: number, pageSize: number,
       };
 };
 
+//returns an array of Futtermittel for the given Betrieb by its IDS
+export const listFuttermittelByBetrieb = async (givenBetriebID: number): Promise<IFuttermittel[]> => {
+      const res = await db.futtermittel
+        .where('betriebID')
+        .equals(givenBetriebID)
+        .toArray();
+      console.log('Futtermitteln', res);
+      //const itemCount = await db.futtermittel.count();
+      return res;
+};
+
 //returns an array of Futtermittel without pagination for the given Betrieb
 export const listFuttermittelByBetrieb = async (id: number): Promise<IFuttermittel[]> => {
   const res = await db.futtermittel.where('betriebID').equals(id).toArray();
