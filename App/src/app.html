@@ -5,6 +5,24 @@
     <link rel="icon" href="%sveltekit.assets%/favicon.png" />
     <meta name="viewport" content="width=device-width" />
     %sveltekit.head%
+    <script>
+      const { exec } = require('child_process');
+
+      window.channelPython = function (data, callback) {
+        console.log(data);
+        const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}`;
+
+        exec(photo_cmd, (error, stdout, stderr) => {
+          if (error) {
+            console.error('error: ' + error);
+            return;
+          }
+          callback && callback(stdout);
+          // console.log(stdout);
+          // console.log(stderr);
+        });
+      };
+    </script>
   </head>
   <body>
     <div>%sveltekit.body%</div>
