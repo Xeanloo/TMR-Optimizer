@@ -42,22 +42,22 @@
   }[] = [
     {
       name: 'Futtermittel',
-      href: '/content/futtermittel/?betriebId=' + betriebsID,
+      href: '/content/futtermittel',
       pageId: 'futtermittel'
     },
     {
       name: 'Betrieb',
-      href: '/content/betrieb/?betriebId=' + betriebsID,
+      href: '/content/betrieb',
       pageId: 'betrieb'
     },
     {
       name: 'Optimieren',
-      href: '/content/optimieren/?betriebId=' + betriebsID,
+      href: '/content/optimieren',
       pageId: 'optimieren'
     },
     {
       name: 'Manuelle Optimierung',
-      href: '/content/manOpt2/?betriebId=' + betriebsID,
+      href: '/content/manOpt2',
       pageId: 'manOpt'
     }
   ];

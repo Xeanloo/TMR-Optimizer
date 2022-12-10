@@ -1,7 +1,7 @@
 <script lang="ts">
   import InputLabel from '$lib/components/inputLabel.svelte';
   import { page } from '$app/stores';
-  import { pageId } from '$lib/stores';
+  import { pageId, betriebsID } from '$lib/stores';
   import type { IBetrieb } from '$lib/types/db';
   import { getBetriebByID, listAllBetriebe } from '$lib/db/farmers';
   import { addBetrieb, listBetriebeDB, deleteBetriebDB, updateBetriebDB } from '$lib/db/farmers';
@@ -45,6 +45,7 @@
     inhaber = betrieb.inhaber;
     melkendeKuehe = betrieb.melkendeKühe;
     trockensteher = betrieb.trockenStehendeKühe;
+    betriebsID.set(betriebId);
   });
 
   pageId.set('betrieb');
