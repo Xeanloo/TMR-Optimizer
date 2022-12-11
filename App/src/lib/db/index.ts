@@ -8,25 +8,25 @@ import {
   Setpoint
 } from '$lib/types/db';
 import { addBetrieb } from './farmers';
-import { createFuttermittelDB } from './cowFood';
+//import { createFuttermittelDB } from './cowFood';
 import { addSetPoint } from './setPoints';
 import db from '$lib/db';
 
 export class DB extends Dexie {
-  betriebe!: Dexie.Table<IBetrieb, number>;
-  futtermittel!: Dexie.Table<IFuttermittel, number>;
-  setPoints!: Dexie.Table<ISetPoint, number>;
+    betriebe!: Dexie.Table<IBetrieb, number>;
+    futtermittel!: Dexie.Table<IFuttermittel, number>;
+    setPoints!: Dexie.Table<ISetPoint, number>;
 
-  constructor() {
-    super('DB');
+    constructor() {
+        super('DB');
     this.version(2).stores({
-      betriebe: '++id, name, adresse, inhaber, melkendeKühe, trockenStehendeKühe',
+            betriebe: '++id, name, adresse, inhaber, melkendeKühe, trockenStehendeKühe',       
       futtermittel:
         '++id , betriebID , name, checked, istKraftFutter, tsInProzent, mjNEL, xp, lysin, meth, staerke, bestStaerke, zucker, rnb, ndf, adl, energiedichte, eiweiß, euroProKG, mengeLetzteBerrechnung',
       setPoints:
         '++id, bezeichnung, tsGehalt, energiedichteMJ, peNDF, xPEiweiß, zucker, staerke, bestStaerke, zuckerUndStaerke, pansenverfügbarerAnteilDerStaerke'
-    });
-  }
+        });
+    }    
 }
 export default new DB();
 
@@ -207,7 +207,7 @@ export const initDatabase = async (): Promise<IBetrieb> => {
     78.0
   );
 
-  addBetrieb(test);
+    addBetrieb(test);
 
   /*await db.setPoints.add(minTrockenstehend, 1);
 
@@ -225,17 +225,17 @@ export const initDatabase = async (): Promise<IBetrieb> => {
 
   await addSetPoint(minMelkend, 3);
 
-  await db.futtermittel.add(futter1);
+    await db.futtermittel.add(futter1);
 
-  await db.futtermittel.add(futter2);
+    await db.futtermittel.add(futter2);
 
-  await db.futtermittel.add(futter3);
+    await db.futtermittel.add(futter3);
 
-  await db.futtermittel.add(futter4);
+    await db.futtermittel.add(futter4);
 
-  await db.futtermittel.add(futter5);
+    await db.futtermittel.add(futter5);
 
-  await db.futtermittel.add(futter6);
+    await db.futtermittel.add(futter6);
 
-  return test;
+    return test;
 };
