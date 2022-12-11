@@ -1,5 +1,7 @@
 import db from '$lib/db';
 import type { IBetrieb } from '$lib/types/db';
+import { listFuttermittelByBetrieb, deleteFuttermittel } from './cowFood';
+
 
 //adds an new Betrieb to the Database
 export const addBetrieb = async (betrieb: IBetrieb): Promise<IBetrieb> => {
@@ -55,6 +57,18 @@ export const listBetriebeDB = async (): Promise<IBetrieb[]> => {
 //function to delete a Betrieb from the database
 export const deleteBetriebDB = async (id: number): Promise<void> => {
     await db.betriebe.delete(id);
+    const allFoodForBetrieb = await listFuttermittelByBetrieb(id);
+    let i:number;
+    let j;
+    for(i = 0; i < allFoodForBetrieb.length; i++) {
+      j = allFoodForBetrieb[i].id;
+      if(j){
+        await deleteFuttermittel(j);
+      }else{
+        throw new Error('Could not delete all Food for Betrieb');
+      }
+          
+   }
 };
 
 //function to update a Betrieb attribute in the database
@@ -69,6 +83,7 @@ export const updateBetriebDB = async (betrieb: IBetrieb): Promise<IBetrieb> => {
 //deletes all Betriebe from the database
 export const deleteAllBetriebDB = async (): Promise<void> => {
   await db.betriebe.clear();
+  await db.futtermittel.clear();
 };
 
 //get latest id as number from the database, return -1 if no id exists
