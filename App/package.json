@@ -49,6 +49,7 @@
   },
   "type": "module",
   "dependencies": {
+    "@pdfme/generator": "^1.0.17",
     "daisyui": "^2.39.1",
     "dexie": "^3.2.2",
     "svelte-icons": "^2.1.0"

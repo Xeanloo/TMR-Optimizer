@@ -46,6 +46,7 @@
 
   pageId.set('home');
   import { pageId, betriebsID, betriebsIDQueryParam } from '$lib/stores';
+  import { initDatabase } from '$lib/db';
 </script>
 
 <!-- HOME PAGE NAVBAR-->
@@ -96,38 +97,7 @@
 <!-- ADD BETRIEB TEST -->
 <button
   on:click={async () => {
-    if (true) {
-      await Promise.all([
-        addBetrieb({
-          name: 'name',
-          adresse: 'adresse',
-          inhaber: 'avsc',
-          melkendeKühe: 1,
-          trockenStehendeKühe: 2
-        }),
-        addBetrieb({
-          name: 'John Doec',
-          adresse: 'asdasdasd',
-          inhaber: 'avsc',
-          melkendeKühe: 1,
-          trockenStehendeKühe: 2
-        }),
-        addBetrieb({
-          name: 'John Doec',
-          adresse: 'asdasdasd',
-          inhaber: 'avsc',
-          melkendeKühe: 1,
-          trockenStehendeKühe: 2
-        }),
-        addBetrieb({
-          name: 'John Doec',
-          adresse: 'asdasdasd',
-          inhaber: 'avsc',
-          melkendeKühe: 1,
-          trockenStehendeKühe: 2
-        })
-      ]);
-    }
+    await initDatabase();
   }}>init</button
 >
 <button on:click={async () => listBetriebeDB()} class="btn-secondary p-2"
