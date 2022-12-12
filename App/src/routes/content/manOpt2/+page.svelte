@@ -5,9 +5,9 @@
     NormsManOpt,
     ResultColorsManOpt
   } from '$lib/types/view';
+  import { exportPDF } from '$lib/pdfExport';
   import { onMount } from 'svelte';
   import { betriebsID } from '$lib/stores';
-  import { initDatabase } from '$lib/db';
   import { listFuttermittelByBetrieb } from '$lib/db/cowFood';
   import {
     getSetPointsMaxMelkend,
@@ -289,7 +289,6 @@
   //get relevant data from db and calcualtes first results
   onMount(async () => {
     //get norms from database
-
     normsTrokensteher = normAdapter(
       await getSetPointsMinTrockensteher(),
       await getSetPointsMaxTrockensteher()
@@ -297,8 +296,15 @@
     normsMilchkühe = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
 
     //get Futtermittel from database and add to list
+    let id = 1;
 
-    let fml = await listFuttermittelByBetrieb(1);
+    if ($betriebsID) {
+      id = $betriebsID;
+    } else {
+      id = 1;
+    }
+
+    let fml = await listFuttermittelByBetrieb(id);
 
     for (let i = 0; i < fml.length; i++) {
       futterMittelListe.push({
@@ -315,13 +321,6 @@
     resultColors = UpdateColors();
   });
 </script>
-
-<p>Aktuelle BetriebID: {$betriebsID}</p>
-<button
-  on:click={async () => {
-    await initDatabase();
-  }}>init db</button
->
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
@@ -423,6 +422,7 @@
         </table>
         <div>
           <button class="btn" on:click={CalculateMilkProduction}>Milchbildung</button>
+          <button class="btn" on:click={() => exportPDF(result)}>Als PDF exportieren</button>
         </div>
       </div>
     </div>
