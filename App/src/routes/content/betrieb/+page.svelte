@@ -8,6 +8,7 @@
   import db from '$lib/db';
   import { backLink } from '$lib/stores';
   import { onMount } from 'svelte';
+  import { get } from 'svelte/store';
 
   let betriebId: number;
   const pageSize = 1;
@@ -37,7 +38,9 @@
   //copy paste template
   onMount(async () => {
     backLink.set('/');
-    betriebId = parseInt($page.url.searchParams.get('betriebId') || '0');
+    console.log('rndom', get(betriebsID));
+    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
+    console.log('rndom2', betriebId);
     betrieb = await getBetriebByID(betriebId);
     //await gotoPage(1);
     name = betrieb.name;

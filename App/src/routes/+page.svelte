@@ -68,7 +68,7 @@
           <div>{betrieb.inhaber}</div>
           <a
             class="btn btn-primary btn-circle"
-            href="/content/betrieb/?betriebId={betrieb.id || 0}"
+            href="/content/betrieb/?betriebsID={betrieb.id || 0}"
             on:click={() => {
               betriebsID.set(betrieb.id || 0);
             }}><MdArrowForward /></a

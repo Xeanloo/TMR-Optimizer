@@ -32,7 +32,8 @@
 
   onMount(async () => {
     backLink.set('/');
-    betriebId = parseInt($page.url.searchParams.get('betriebId') || '0');
+    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
+    console.log('layout setting betriebId', betriebId);
   });
 
   const pages: {

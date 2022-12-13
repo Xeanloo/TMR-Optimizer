@@ -1,6 +1,11 @@
 <script lang="ts">
-  import { listFuttermittelByBetrieb, createFuttermittelDB, 
-          updateFuttermittel, getFuttermittel, deleteFuttermittel } from '$lib/db/cowFood';
+  import {
+    listFuttermittelByBetrieb,
+    createFuttermittelDB,
+    updateFuttermittel,
+    getFuttermittel,
+    deleteFuttermittel
+  } from '$lib/db/cowFood';
   import type { IBetrieb, IFuttermittel } from '$lib/types/db';
   import { getBetriebByID } from '$lib/db/farmers';
   import { backLink } from '$lib/stores';
@@ -59,7 +64,8 @@
   //copy paste template
   onMount(async () => {
     backLink.set('/');
-    betriebId = parseInt($page.url.searchParams.get('betriebId') || '0');
+    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
+    console.log('guttmit betID', betriebId);
     futtermitteln = await listFuttermittelByBetrieb(betriebId);
     //await gotoPage(1);
   });
