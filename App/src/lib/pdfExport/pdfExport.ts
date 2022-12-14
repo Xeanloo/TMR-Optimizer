@@ -162,7 +162,7 @@ export async function exportPDF(
       Res19: store[i * pageSize + 19].Res,
       ResScale19: store[i * pageSize + 19].ResScale,
 
-      Menge: result.menge.toFixed(2) + 'kg',
+      Menge: result.menge.toFixed(2) + ' kg',
 
       TS: result.ts.toFixed(2),
       EnergieDichte: result.mj.toFixed(2),
