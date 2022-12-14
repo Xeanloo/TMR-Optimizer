@@ -7,7 +7,7 @@
   } from '$lib/types/view';
   import { exportPDF } from '$lib/pdfExport/pdfExport';
   import { onMount } from 'svelte';
-  import { betriebsID } from '$lib/stores';
+  import { page } from '$app/stores';
   import { listFuttermittelByBetrieb } from '$lib/db/cowFood';
   import {
     getSetPointsMaxMelkend,
@@ -110,7 +110,6 @@
         result[resultKey] > norms[normsMaxKey] * 1.05
       ) {
         resCol[resColKey] = errorColor;
-
         //check if result is inside of the 5% grace region but outside of the norm values
       } else if (result[resultKey] < norms[normsMinKey] || result[resultKey] > norms[normsMaxKey]) {
         resCol[resColKey] = warningColor;
@@ -144,8 +143,14 @@
 
     for (let i = 0; i < futterMittelListe.length; i++) {
       //calculate Menge for each futtermittel
-      futterMittelListe[i].menge =
-        (futterMittelListe[i].tm * 100) / futterMittelListe[i].futterMittel.ts;
+      //prevent division by 0
+      if (futterMittelListe[i].futterMittel.ts != 0) {
+        futterMittelListe[i].menge =
+          (futterMittelListe[i].tm * 100) / futterMittelListe[i].futterMittel.ts;
+      } else {
+        futterMittelListe[i].menge = 0;
+      }
+
       //calculate summ of tm over all futtermittel
       res.tm += futterMittelListe[i].tm;
       //calculate summ of menge over all futtermittel
@@ -217,46 +222,42 @@
     return norm;
   }
 
-  function futtermittelAdapter(futtermittel: IFuttermittel) {
+  function futtermittelAdapter(fm: IFuttermittel) {
     const newFutter: FuttermittelManOpt = {
-      name: futtermittel.name,
-      istGrundfutter: !futtermittel.istKraftFutter,
-      ts: futtermittel.tsInProzent,
-      mj: futtermittel.mjNEL,
-      xp: futtermittel.xp,
-      stärke: futtermittel.staerke,
-      bestStärke: futtermittel.bestStaerke,
-      zucker: futtermittel.zucker,
-      ndf: futtermittel.ndf,
-      adl: futtermittel.adl,
-      rnb: futtermittel.rnb,
-      lysin: futtermittel.lysin,
-      meth: futtermittel.meth,
-      kosten: futtermittel.euroProKG
+      name: fm.name,
+      istGrundfutter: !fm.istKraftFutter,
+      ts: fm.tsInProzent,
+      mj: fm.mjNEL,
+      xp: fm.xp,
+      stärke: fm.staerke,
+      bestStärke: fm.bestStaerke,
+      zucker: fm.zucker,
+      ndf: fm.ndf,
+      adl: fm.adl,
+      rnb: fm.rnb,
+      lysin: fm.lysin,
+      meth: fm.meth,
+      kosten: fm.euroProKG
     };
-
     return newFutter;
   }
 
   //get relevant data from db and calcualtes first results
   onMount(async () => {
     //get norms from database
+
     normsTrokensteher = normAdapter(
       await getSetPointsMinTrockensteher(),
       await getSetPointsMaxTrockensteher()
     );
     normsMilchkühe = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
 
-    //get Futtermittel from database and add to list
-    let id = 1;
-
-    if ($betriebsID) {
-      id = $betriebsID;
-    } else {
-      id = 1;
-    }
+    //get futtermittel from db
+    let id = parseInt($page.url.searchParams.get('betriebsID') || '0');
 
     let fml = await listFuttermittelByBetrieb(id);
+
+    futterMittelListe;
 
     for (let i = 0; i < fml.length; i++) {
       futterMittelListe.push({
@@ -267,6 +268,8 @@
     }
     //curently cosidered norm, default is trockensteher
     norms = normsTrokensteher;
+
+    console.log(norms);
 
     //update displayed results and colors
     result = CalculateValues();
