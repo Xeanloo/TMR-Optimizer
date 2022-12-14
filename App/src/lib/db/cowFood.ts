@@ -79,3 +79,8 @@ export const updateFuttermittel = async (food: IFuttermittel): Promise<IFuttermi
 export const deleteFuttermittel = async (id: number): Promise<void> => {
   await db.futtermittel.delete(id);
 };
+
+//function to update the last calculation of a Futtermittel usefull to use for optimization per hand or with Algorithm
+export const updateLastCalculation = async (id: number, newAmount: number): Promise<void> => {
+  await db.futtermittel.update(id, { lastCalculation: newAmount });
+}
