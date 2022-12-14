@@ -260,11 +260,13 @@
     futterMittelListe;
 
     for (let i = 0; i < fml.length; i++) {
-      futterMittelListe.push({
-        futterMittel: futtermittelAdapter(fml[i]),
-        tm: 0,
-        menge: 0
-      });
+      if (fml[i].checked == true) {
+        futterMittelListe.push({
+          futterMittel: futtermittelAdapter(fml[i]),
+          tm: 0,
+          menge: 0
+        });
+      }
     }
     //curently cosidered norm, default is trockensteher
     norms = normsTrokensteher;
