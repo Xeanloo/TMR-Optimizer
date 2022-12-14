@@ -55,10 +55,6 @@
 </script>
 
 <body>
-  <div class="flex justify-center">
-    <div class="card bg-base-100 shadow-xl" />
-  </div>
-
   <div class="flex justify-center mt-12 mb-12">
     <div class="card w-5/6 bg-base-100 shadow-xl p-2">
       <div class="flex justify-center lg:flex-row">
@@ -115,35 +111,36 @@
           </div>
         </div>
       </div>
+
+      <div class="flex justify-center ml-12 mr-12">
+        <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
+          <button
+            class="btn bg-green-600 m-6"
+            on:click={async () => {
+              await updateBetriebDB({
+                id: betriebId,
+                name: name,
+                adresse: adresse,
+                inhaber: inhaber,
+                melkendeKühe: melkendeKuehe,
+                trockenStehendeKühe: trockensteher
+              });
+            }}
+          >
+            Speichern</button
+          >
+          <button
+            class="btn bg-red-600 m-6"
+            on:click={async () => {
+              await deleteBetriebDB(betriebId);
+              location.href = '/';
+            }}>Löschen</button
+          >
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="flex justify-center ml-12 mr-12">
-    <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
-      <button
-        class="btn bg-green-600"
-        on:click={async () => {
-          await updateBetriebDB({
-            id: betriebId,
-            name: name,
-            adresse: adresse,
-            inhaber: inhaber,
-            melkendeKühe: melkendeKuehe,
-            trockenStehendeKühe: trockensteher
-          });
-        }}
-      >
-        Speichern</button
-      >
-      <button
-        class="btn bg-red-600"
-        on:click={async () => {
-          await deleteBetriebDB(betriebId);
-          location.href = '/';
-        }}>Löschen</button
-      >
-    </div>
-  </div>
   <button
     class="btn btn-primary"
     on:click={async () => {

@@ -56,19 +56,22 @@
   </div>
 </div>
 
+<!-- Listing of all Betriebe -->
+
 <div class="flex justify-center mt-12">
   <div class="card shadow-xl w-5/6 bg-base-300 p-4">
-    <h1 class="w-full text-center text-3xl">Profiles</h1>
+    <h1 class="w-full text-center text-3xl p-12">Betriebsauswahl</h1>
     <div class="flex flex-col items-stretch gap-2">
       {#each betriebe as betrieb}
-        <div class="flex justify-between w-full">
+        <div class="flex justify-between w-full p-6">
           <div>{betrieb.id}</div>
           <div>{betrieb.name}</div>
           <div>{betrieb.adresse}</div>
           <div>{betrieb.inhaber}</div>
+          <!-- Button to choose Betrieb and go to next page (now futtermittel) -->
           <a
             class="btn btn-primary btn-circle"
-            href="/content/betrieb/?betriebsID={betrieb.id || 0}"
+            href="/content/futtermittel/?betriebsID={betrieb.id || 0}"
             on:click={() => {
               betriebsID.set(betrieb.id || 0);
             }}><MdArrowForward /></a
@@ -94,7 +97,7 @@
   </div>
 </div>
 
-<!-- ADD BETRIEB TEST -->
+<!-- Init Database for testing -->
 <button
   on:click={async () => {
     await initDatabase();
@@ -104,6 +107,7 @@
   >List all Betriebe in Console</button
 >
 
+<!-- Delete all Betriebe for testing -->
 <button
   on:click={async () => {
     if (true) {
