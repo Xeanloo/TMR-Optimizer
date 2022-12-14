@@ -28,7 +28,7 @@
 
   // Variables for showing profile state
   let betrieb: IBetrieb | null = null;
-  
+
   //vars to save input
   let futtmitName = '';
   let futtmitId = -1;
@@ -49,9 +49,9 @@
   let previousCache = 0;
   let checkedVar = false;
   let istKF = false;
- 
+
   let selectedValue = '';
- 
+
   //copy paste template
   /*
   const gotoPage = async (p: number) => {
@@ -75,19 +75,20 @@
   }
 
   //get value of selected option in dropdown menu. returns id of selected food
-  async function getSelectValue(){
-    var selectedValue: number =  +(document.getElementById("FuttMitDropdown") as HTMLInputElement).value;
+  async function getSelectValue() {
+    var selectedValue: number = +(document.getElementById('FuttMitDropdown') as HTMLInputElement)
+      .value;
     console.log('selectedValue: ' + selectedValue);
     return selectedValue;
   }
 
   //set values of input fields to values of selected food
-  async function setValues(id:number){
+  async function setValues(id: number) {
     console.log('id: ' + id);
     var selectedFood = await getFuttermittel(id);
     console.log('selectedFood: ' + selectedFood);
-    if(selectedFood.id !== undefined) {
-        futtmitId = selectedFood.id;
+    if (selectedFood.id !== undefined) {
+      futtmitId = selectedFood.id;
     }
     futtmitName = selectedFood.name;
     ts = selectedFood.tsInProzent;
@@ -111,8 +112,8 @@
 
   pageId.set('futtermittel');
   //save input values to db if id is set, else create new food
-  async function saveFood(){
-    let food:IFuttermittel = {
+  async function saveFood() {
+    let food: IFuttermittel = {
       id: futtmitId,
       name: futtmitName,
       tsInProzent: ts,
@@ -133,9 +134,9 @@
       betriebID: betriebId,
       checked: checkedVar,
       istKraftFutter: istKF
-    } 
-    if(futtmitId !== -1){
-      let food:IFuttermittel = {
+    };
+    if (futtmitId !== -1) {
+      let food: IFuttermittel = {
         id: futtmitId,
         name: futtmitName,
         tsInProzent: ts,
@@ -156,10 +157,10 @@
         betriebID: betriebId,
         checked: checkedVar,
         istKraftFutter: istKF
-      } 
+      };
       await updateFuttermittel(food);
     } else {
-      let food:IFuttermittel = {
+      let food: IFuttermittel = {
         name: futtmitName,
         tsInProzent: ts,
         mjNEL: mjnel,
@@ -179,17 +180,17 @@
         betriebID: betriebId,
         checked: checkedVar,
         istKraftFutter: istKF
-      } 
+      };
       await createFuttermittelDB(food);
       window.location.reload();
     }
   }
 
   //Set values of input fields to default values if new food is created
-  async function selectFunction(){
+  async function selectFunction() {
     let selectedValue = await getSelectValue();
 
-    if(selectedValue === -999){
+    if (selectedValue === -999) {
       futtmitId = -1;
       futtmitName = '';
       ts = 0;
@@ -213,16 +214,22 @@
       await setValues(selectedValue);
     }
   }
- 
+
   //page.set('futtermittel');
 </script>
 
 <div class="flex justify-center mt-12 mb-12 ">
-  <div class="card w-5/6 bg-base-100 shadow-xl items-center">
+  <div class="card w-5/6 bg-base-100 shadow-xl">
     <div class="flex justify-center">
-      <select class="p-2 rounded-lg" name="Futtermittel" id="FuttMitDropdown" on:change={async () => {
-        await selectFunction();
-        }}>
+      <!-- Dropdown to select Futtermittel-->
+      <select
+        class="p-2 rounded-lg"
+        name="Futtermittel"
+        id="FuttMitDropdown"
+        on:change={async () => {
+          await selectFunction();
+        }}
+      >
         {#each futtermitteln as futtmit}
           <option value={futtmit.id}>
             {futtmit.name}
@@ -249,122 +256,110 @@
           class="grid grid-cols-2 gap-4 flex-grow m-4 p-3 bg-base-100 rounded-lg place-items-center"
         >
           <!-------------------------- label for input name -------------------------->
-          <label class="label" for="futtmitName">
-            Futtermittel Name
-          </label>
+          <label class="label" for="futtmitName"> Futtermittel Name </label>
           <input
             type="text"
-            id=futtmitName
+            id="futtmitName"
             placeholder="Name"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={futtmitName}
           />
+          <!--------------- checkbox to choose or unchoose futtermittel ------------>
+          <!-- Value has to be binded -->
+          <label class="label" for="futtmitChecked"> In Berechnung einbeziehen </label>
+          <input
+            type="checkbox"
+            id="futtmitChecked"
+            class="checkbox checkbox-primary checkbox-lg"
+            bind:checked={checkedVar}
+          />
+
           <!-------------------------- label for input ts -------------------------->
-          <label class="label" for="ts">
-            TS
-          </label>
+          <label class="label" for="ts"> TS </label>
           <input
             type="number"
-            id=ts
+            id="ts"
             placeholder="TS in %"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={ts}
           />
           <!-------------------------- label for input mjnel -------------------------->
-          <label class="label" for="mjnel">
-            MJ NEL
-          </label>
+          <label class="label" for="mjnel"> MJ NEL </label>
           <input
             type="number"
-            id=mjnel
+            id="mjnel"
             placeholder="TS in %"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={mjnel}
           />
-           <!-------------------------- label for input XP -------------------------->
-           <label class="label" for="xp">
-            XP
-          </label>
+          <!-------------------------- label for input XP -------------------------->
+          <label class="label" for="xp"> XP </label>
           <input
             type="number"
-            id=xp
+            id="xp"
             placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={xp}
           />
           <!-------------------------- label for input lysin -------------------------->
-          <label class="label" for="lysin">
-            Lysin
-          </label>
+          <label class="label" for="lysin"> Lysin </label>
           <input
             type="number"
-            id=lysin
+            id="lysin"
             placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={lysin}
           />
           <!-------------------------- label for input staerke -------------------------->
-          <label class="label" for="staerke">
-            Stärke
-          </label>
+          <label class="label" for="staerke"> Stärke </label>
           <input
             type="number"
-            id=staerke
+            id="staerke"
             placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={staerke}
           />
           <!-------------------------- label for input zucker -------------------------->
-          <label class="label" for="zucker">
-            Zucker
-          </label>
+          <label class="label" for="zucker"> Zucker </label>
           <input
             type="number"
-            id=zucker
+            id="zucker"
             placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={zucker}
           />
           <!-------------------------- label for input NDF -------------------------->
-          <label class="label" for="ndf">
-            NDF
-          </label>
+          <label class="label" for="ndf"> NDF </label>
           <input
             type="number"
-            id=ndf
+            id="ndf"
             placeholder="NDF"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={ndf}
           />
           <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="rnb">
-            RNB
-          </label>
+          <label class="label" for="rnb"> RNB </label>
           <input
             type="number"
-            id=ndf
+            id="ndf"
             placeholder="rnb"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={rnb}
           />
           <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="adl">
-            ADL
-          </label>
+          <label class="label" for="adl"> ADL </label>
           <input
             type="number"
-            id=adl
+            id="adl"
             placeholder="ADL"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={adl}
           />
           <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="preis">
-            Preis
-          </label>
+          <label class="label" for="preis"> Preis </label>
           <input
             type="number"
-            id=preis
+            id="preis"
             placeholder="preis"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={preis}
@@ -372,22 +367,27 @@
         </div>
       </div>
     </div>
-    <div class="flex items-center mt-3">
-      <button 
-        class="btn bg-green-600 mx-20"
-        on:click={async () => {
-          await saveFood();
-        }} 
-        >Speichern</button>
-      <button class="btn bg-red-600 mx-20"
+
+    <div class="flex justify-center ml-12 mr-12">
+      <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
+        <button
+          class="btn bg-green-600 m-6"
+          on:click={async () => {
+            await saveFood();
+          }}>Speichern</button
+        >
+        <button
+          class="btn bg-red-600 m-6"
           on:click={async () => {
             console.log('deleting futtmitId', futtmitId);
             await deleteFuttermittel(futtmitId);
             window.location.reload();
-          }}
-        >Löschen</button>
+          }}>Löschen</button
+        >
+      </div>
     </div>
-    <button on:click={async () => listFuttermittelByBetrieb(betriebId)} class="btn-secondary p-2">List all Betriebe in Console</button>
   </div>
 </div>
-
+<button on:click={async () => listFuttermittelByBetrieb(betriebId)} class="btn-secondary p-2"
+  >List all Betriebe in Console</button
+>
