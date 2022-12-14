@@ -1,5 +1,6 @@
 import db from '$lib/db';
 import type { ISetPoint } from '$lib/types/db';
+import { Setpoint } from '$lib/types/db';
 
 //adds a new setPoints to the database
 export const addSetPoint = async (sp: ISetPoint, index: number): Promise<ISetPoint> => {
@@ -57,3 +58,59 @@ export const updateSetPoint = async (sp: ISetPoint): Promise<ISetPoint> => {
   await db.setPoints.update(sp.id, sp);
   return sp;
 };
+
+//adds Setpoint if not already in the database
+export const initSetPoints = async (): Promise<void> => {
+  if(getSetPointsMaxMelkend() == null && getSetPointsMaxTrockensteher() == null && getSetPointsMinMelkend() == null && getSetPointsMinTrockensteher() == null) {
+    const minMelkend = new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0);
+
+    const maxMelkend = new Setpoint(
+      'Max. Melkend',
+      40.0,
+      100.0,
+      100.0,
+      17.25,
+      6.0,
+      22.0,
+      6.0,
+      26.0,
+      78.0
+    );
+
+    const minTrockenstehend = new Setpoint(
+      'Min. Trockenstehend',
+      35.0,
+      5.9,
+      28.0,
+      13.0,
+      2.5,
+      15.0,
+      0.0,
+      0.0,
+      0.0
+    );
+
+    const maxTrockenstehend = new Setpoint(
+      'Max. Trockenstehend',
+      40.0,
+      6.3,
+      36.0,
+      15.0,
+      5.0,
+      16.5,
+      6.0,
+      20.0,
+      78.0
+    );
+
+    await addSetPoint(minTrockenstehend, 1);
+
+    await addSetPoint(maxTrockenstehend, 2);
+
+    await addSetPoint(minMelkend, 3);
+
+    await addSetPoint(maxMelkend, 4);
+  }else{
+    throw("Setpoints Already in Database");
+  }
+}
