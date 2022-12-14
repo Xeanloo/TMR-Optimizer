@@ -3,11 +3,11 @@
     FuttermittelManOpt,
     ResultManOpt,
     NormsManOpt,
-    ResultColorsManOpt
+    ResultColorsManOpt,
+    FutterMittelListe
   } from '$lib/types/view';
   import { exportPDF } from '$lib/pdfExport/pdfExport';
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
   import { listFuttermittelByBetrieb } from '$lib/db/cowFood';
   import {
     getSetPointsMaxMelkend,
@@ -17,6 +17,11 @@
   } from '$lib/db/setPoints';
   import type { IFuttermittel, ISetPoint } from '$lib/types/db';
   import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
+  import { betriebsID } from '$lib/stores';
+  import { get } from 'svelte/store';
+
+  //saves id of current betrieb
+  let id: number;
 
   //define additional colors
   const successColor = 'bg-success text-success-content';
@@ -69,7 +74,7 @@
   };
 
   //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
-  let futterMittelListe: { futterMittel: FuttermittelManOpt; tm: number; menge: number }[] = [];
+  let futterMittelListe: FutterMittelListe = [];
 
   //updates cellcolors based on current values in result and norms
   //returns ResultColorsManOpt
@@ -252,12 +257,16 @@
     );
     normsMilchkühe = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
 
+    //get id of current betrieb
+    const test = get(betriebsID);
+    if (test) {
+      id = test;
+    } else {
+      id = 0;
+    }
+
     //get futtermittel from db
-    let id = parseInt($page.url.searchParams.get('betriebsID') || '0');
-
     let fml = await listFuttermittelByBetrieb(id);
-
-    futterMittelListe;
 
     for (let i = 0; i < fml.length; i++) {
       if (fml[i].checked == true) {
@@ -270,8 +279,6 @@
     }
     //curently cosidered norm, default is trockensteher
     norms = normsTrokensteher;
-
-    console.log(norms);
 
     //update displayed results and colors
     result = CalculateValues();
@@ -390,7 +397,11 @@
               }
             }}>Milchbildung</button
           >
-          <button class="btn" on:click={() => exportPDF(result)}>Als PDF exportieren</button>
+          <button
+            class="btn"
+            on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}
+            >Als PDF exportieren</button
+          >
         </div>
       </div>
     </div>

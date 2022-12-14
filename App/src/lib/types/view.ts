@@ -61,3 +61,5 @@ export type ResultManOpt = Result<number>;
 export type ResultColorsManOpt = Result<TWTableCellColor>;
 export type FuttermittelManOptFarben = Futtermittel<TWTableCellColor>;
 export type Page = 'home' | 'manOpt' | 'futtermittel' | 'betrieb' | 'optimieren';
+
+export type FutterMittelListe = { futterMittel: FuttermittelManOpt; tm: number; menge: number }[];
