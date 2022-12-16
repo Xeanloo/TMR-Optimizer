@@ -117,7 +117,6 @@
     istKF = selectedFood.istKraftFutter;
   }
 
-  pageId.set('futtermittel');
   //save input values to db if id is set, else create new food
   async function saveFood() {
     let food: IFuttermittel = {
@@ -223,6 +222,7 @@
   }
 
   //page.set('futtermittel');
+  pageId.set('normen');
 </script>
 
 <div class="flex justify-center mt-12 mb-12 ">
