@@ -109,6 +109,7 @@
       class="btn btn-accent"
       on:click={async () => {
         var a = await listFuttermittelByBetriebArr(betriebId);
+        a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
         //var a = s.toString();
 
         window.channelPython(a, (data) => {
