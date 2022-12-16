@@ -6,11 +6,11 @@ import {
   Futtermittel,
   type ISetPoint,
   Setpoint
-} from '$lib/types/db';
+} from '../types/db';
 import { addBetrieb } from './farmers';
 //import { createFuttermittelDB } from './cowFood';
 import { addSetPoint } from './setPoints';
-import db from '$lib/db';
+import db from '../db';
 
 export class DB extends Dexie {
   betriebe!: Dexie.Table<IBetrieb, number>;
@@ -19,7 +19,7 @@ export class DB extends Dexie {
 
   constructor() {
     super('DB');
-    this.version(2).stores({
+    this.version(3).stores({
       betriebe: '++id, name, adresse, inhaber, melkendeKühe, trockenStehendeKühe',
       futtermittel:
         '++id , betriebID , name, checked, istKraftFutter, tsInProzent, mjNEL, xp, lysin, meth, staerke, bestStaerke, zucker, rnb, ndf, adl, energiedichte, eiweiß, euroProKG, mengeLetzteBerrechnung',
