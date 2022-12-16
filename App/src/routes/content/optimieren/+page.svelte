@@ -17,11 +17,16 @@
   let inhaber = '';
   let melkendeKuehe = 0;
   let trockensteher = 0;
+  let grundfuttSumme = 0;
+  let kraftfuttSumme = 0;
 
   // Variables for displaying tasks in a paginited way
   let betriebe: IBetrieb[] = [];
   let currentPage = 1;
   let totalPages = 1;
+
+  let trock = true; //true = trockenstehende, false = melkende
+  let nurGrundfutter = true; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
 
   // Variables for showing profile state
   let betrieb: IBetrieb | null = null;
@@ -50,20 +55,71 @@
     betriebsID.set(betriebId);
   });
 
+  let buttonLabel = 'Trockensteher'; //true = trockenstehende, false = melkende
+  let buttonLabel2 = 'nur Grundfutter'; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
+
   pageId.set('optimieren');
 </script>
 
-<button
-  on:click={async () => {
-    var a = await listFuttermittelByBetriebArr(betriebId);
-    //var a = s.toString();
+<div class="flex justify-center lg:flex-row flex-none">
+  <div class="card bg-base-400 shadow-xl p-2 gap-3">
+    <button
+      class="btn btn-primary"
+      on:click={() => {
+        if (!trock) {
+          buttonLabel = 'Milchkühe (click zu ändern)';
+        } else {
+          buttonLabel = 'Trockensteher (click zu ändern)';
+        }
+        trock = !trock;
+      }}>{buttonLabel}</button
+    >
 
-    window.channelPython(a, (data) => {
-      window.datas = data;
-      console.log(data);
-    });
-  }}>pythonButton</button
->
+    <label class="label" for="grundfuttSumme"> Summe von Grundfutter </label>
+    <input
+      type="number"
+      id="grundfuttSumme"
+      placeholder=""
+      class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+      bind:value={grundfuttSumme}
+    />
+
+    <label class="label" for="kraftfuttSumme"> Summe von Kraftfutter </label>
+    <input
+      type="number"
+      id="kraftfuttSumme"
+      placeholder=""
+      class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+      bind:value={kraftfuttSumme}
+    />
+
+    <button
+      class="btn btn-secondary "
+      on:click={() => {
+        if (!nurGrundfutter) {
+          buttonLabel2 = 'nur Grundfutter optimieren (click zu ändern)';
+        } else {
+          buttonLabel2 = 'Grundfutter mit Kraftufutter optimieren (click zu ändern)';
+        }
+        nurGrundfutter = !nurGrundfutter;
+      }}>{buttonLabel2}</button
+    >
+
+    <button
+      class="btn btn-accent"
+      on:click={async () => {
+        var a = await listFuttermittelByBetriebArr(betriebId);
+        //var a = s.toString();
+
+        window.channelPython(a, (data) => {
+          window.datas = data;
+          console.log(data);
+        });
+      }}>OPTIMIZE</button
+    >
+  </div>
+</div>
+
 <h1
   on:click={() => {
     console.log(window.datas);
