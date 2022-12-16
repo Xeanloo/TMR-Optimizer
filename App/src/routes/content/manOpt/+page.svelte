@@ -1,85 +1,50 @@
 <script lang="ts">
-  import type { TWTableCellColor } from '$lib/types/style';
   import type {
-    FuttermittelManOptFarben,
     FuttermittelManOpt,
-    FuttermittelManOptWerte
+    ResultManOpt,
+    NormsManOpt,
+    ResultColorsManOpt,
+    FutterMittelListe
   } from '$lib/types/view';
-  import { pageId } from '$lib/stores';
+  import { exportPDF } from '$lib/pdfExport/pdfExport';
+  import { onMount } from 'svelte';
+  import { listFuttermittelByBetrieb } from '$lib/db/cowFood';
+  import {
+    getSetPointsMaxMelkend,
+    getSetPointsMaxTrockensteher,
+    getSetPointsMinMelkend,
+    getSetPointsMinTrockensteher
+  } from '$lib/db/setPoints';
+  import type { IFuttermittel, ISetPoint } from '$lib/types/db';
+  import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
+  import { betriebsID } from '$lib/stores';
+  import { get } from 'svelte/store';
 
-  //Function that calculates the total values
-  const calculateValues = (
-    inputFuttermittel: { futterMittel: FuttermittelManOpt; menge: number }[]
-  ): FuttermittelManOptWerte => {
-    //Calculation not done, needs to be properly implemented
-    // Mapping the array to calculate values weighted by the actual amount used
-    // Then Reducing the array summing everything up
-    const res1 = inputFuttermittel
-      .map((fm) => ({
-        menge: fm.menge,
-        tsWeighted: fm.futterMittel.ts * fm.menge, //weighted ts to create weighted average later
-        mj: fm.futterMittel.mj * fm.menge,
-        xp: fm.futterMittel.xp * fm.menge,
-        stärke: fm.futterMittel.stärke * fm.menge,
-        bestStärke: fm.futterMittel.bestStärke * fm.menge,
-        zucker: fm.futterMittel.zucker * fm.menge,
-        ndf: fm.futterMittel.ndf * fm.menge,
-        kosten: fm.futterMittel.kosten * fm.menge
-      }))
-      .reduce(
-        (acc, fm) => ({
-          menge: acc.menge + fm.menge,
-          tsWeighted: acc.tsWeighted + fm.tsWeighted,
-          mj: acc.mj + fm.mj,
-          xp: acc.xp + fm.xp,
-          stärke: acc.xp + fm.xp,
-          bestStärke: acc.bestStärke + fm.bestStärke,
-          zucker: acc.zucker + fm.zucker,
-          ndf: acc.ndf + fm.ndf,
-          kosten: acc.kosten + fm.kosten
-        }),
-        {
-          menge: 0,
-          tsWeighted: 0,
-          mj: 0,
-          xp: 0,
-          stärke: 0,
-          bestStärke: 0,
-          zucker: 0,
-          ndf: 0,
-          kosten: 0
-        }
-      );
-    // Creating result, dividing tsWeighted by menge to create weighted average
-    const res: FuttermittelManOptWerte = {
-      ts: res1.tsWeighted / res1.menge,
-      ...res1
-    };
-    // Removing keys inserted in the "...res1" that are not needed
-    delete (res as { tsWeighted?: number }).tsWeighted;
-    delete (res as { menge?: number }).menge;
-    return res;
-  };
+  //saves id of current betrieb
+  let id: number;
 
-  const calculateValueColors = (values: FuttermittelManOptWerte): FuttermittelManOptFarben => {
-    const successColor: TWTableCellColor = 'bg-success text-success-content';
-    const warningColor: TWTableCellColor = 'bg-warning text-warning-content';
-    const errorColor: TWTableCellColor = 'bg-error text-error-content';
-    const secondaryColor: TWTableCellColor = 'bg-secondary text-secondary-content';
-    const res: FuttermittelManOptFarben = {
-      ts: secondaryColor,
-      mj: secondaryColor,
-      xp: secondaryColor,
-      stärke: secondaryColor,
-      bestStärke: secondaryColor,
-      zucker: secondaryColor,
-      ndf: secondaryColor,
-      kosten: values.kosten > 50 ? errorColor : values.kosten > 30 ? warningColor : successColor
-    };
-    return res;
-  };
+  //define additional colors
+  const successColor = 'bg-success text-success-content';
+  const warningColor = 'bg-warning text-warning-content';
+  const errorColor = 'bg-error text-error-content';
 
-  let result: FuttermittelManOptWerte = {
+  //Variables needed to switch button text and load correct norms
+  let trockensteher = true;
+  let buttonLabel = 'Trockensteher';
+
+  //saves norms for trockensteher, loaded from db in onMount()
+  let normsTrokensteher: NormsManOpt;
+
+  //saves norms for milchkühe, loaded form db in onMount()
+  let normsMilchkühe: NormsManOpt;
+
+  //saves currently relevant norms, set in onMount()
+  let norms: NormsManOpt;
+
+  //save the result, overwritten at runtime from calculateValues()
+  let result: ResultManOpt = {
+    tm: 0,
+    menge: 0,
     ts: 0,
     mj: 0,
     xp: 0,
@@ -87,115 +52,361 @@
     bestStärke: 0,
     zucker: 0,
     ndf: 0,
-    kosten: 0
+    kosten: 0,
+    pansen: 0,
+    zuckerStärke: 0
   };
-  let resultColors: FuttermittelManOptFarben = calculateValueColors(result);
 
-  let totalMenge: number = 0;
+  //saves the colors by field, overwritten at runtime from updateColors()
+  let resultColors: ResultColorsManOpt = {
+    tm: errorColor,
+    menge: errorColor,
+    ts: errorColor,
+    mj: errorColor,
+    xp: errorColor,
+    stärke: errorColor,
+    bestStärke: errorColor,
+    zucker: errorColor,
+    ndf: errorColor,
+    kosten: errorColor,
+    pansen: errorColor,
+    zuckerStärke: errorColor
+  };
 
-  //Hardcoded for now
-  let futterMittelListe: { futterMittel: FuttermittelManOpt; menge: number }[] = [
-    {
-      futterMittel: {
-        name: 'Stroh',
-        istGrundfutter: true,
-        ts: 86,
-        mj: 3.7,
-        xp: 39,
-        stärke: 0,
-        bestStärke: 0,
-        zucker: 0,
-        ndf: 811,
-        kosten: 1.2
-      },
-      menge: 0
-    },
-    {
-      futterMittel: {
-        name: 'Eiweis Soja',
-        istGrundfutter: false,
-        ts: 87,
-        mj: 8.56,
-        xp: 483,
-        stärke: 66,
-        bestStärke: 0,
-        zucker: 108,
-        ndf: 152,
-        kosten: 16
-      },
-      menge: 0
+  //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
+  let futterMittelListe: FutterMittelListe = [];
+
+  //updates cellcolors based on current values in result and norms
+  //returns ResultColorsManOpt
+  function UpdateColors(): ResultColorsManOpt {
+    let resCol: ResultColorsManOpt = {
+      tm: errorColor,
+      menge: errorColor,
+      ts: errorColor,
+      mj: errorColor,
+      xp: errorColor,
+      stärke: errorColor,
+      bestStärke: errorColor,
+      zucker: errorColor,
+      ndf: errorColor,
+      kosten: errorColor,
+      pansen: errorColor,
+      zuckerStärke: errorColor
+    };
+
+    let key;
+
+    let resColKey: keyof typeof resCol;
+    let resultKey: keyof typeof result;
+    let normsMinKey: keyof typeof norms;
+    let normsMaxKey: keyof typeof norms;
+
+    //iterate over all keys in resCol, keys without proper values in norms are ignored
+    for (key in resCol) {
+      //turn key from string to actual key type for each object
+      resColKey = key as keyof typeof resCol;
+      resultKey = key as keyof typeof result;
+      normsMinKey = (key + 'Min') as keyof typeof norms;
+      normsMaxKey = (key + 'Max') as keyof typeof norms;
+
+      //check if result is outside of the 5% grace region
+      if (
+        result[resultKey] < norms[normsMinKey] * 0.95 ||
+        result[resultKey] > norms[normsMaxKey] * 1.05
+      ) {
+        resCol[resColKey] = errorColor;
+        //check if result is inside of the 5% grace region but outside of the norm values
+      } else if (result[resultKey] < norms[normsMinKey] || result[resultKey] > norms[normsMaxKey]) {
+        resCol[resColKey] = warningColor;
+
+        //result is inside norm values
+      } else {
+        resCol[resColKey] = successColor;
+      }
     }
-  ];
+    return resCol;
+  }
 
-  pageId.set('manOpt');
+  //updates all dynamic values based on elements in futterMittleListe and current input
+  //returns ResultManOpt
+  function CalculateValues(): ResultManOpt {
+    //create new result to return later
+    let res: ResultManOpt = {
+      tm: 0,
+      menge: 0,
+      ts: 0,
+      mj: 0,
+      xp: 0,
+      stärke: 0,
+      bestStärke: 0,
+      zucker: 0,
+      ndf: 0,
+      kosten: 0,
+      pansen: 0,
+      zuckerStärke: 0
+    };
+
+    for (let i = 0; i < futterMittelListe.length; i++) {
+      //calculate Menge for each futtermittel
+      //prevent division by 0
+      if (futterMittelListe[i].futterMittel.ts != 0) {
+        futterMittelListe[i].menge =
+          (futterMittelListe[i].tm * 100) / futterMittelListe[i].futterMittel.ts;
+      } else {
+        futterMittelListe[i].menge = 0;
+      }
+
+      //calculate summ of tm over all futtermittel
+      res.tm += futterMittelListe[i].tm;
+      //calculate summ of menge over all futtermittel
+      res.menge += futterMittelListe[i].menge;
+    }
+
+    // prevent devision by 0
+    if (res.tm != 0) {
+      //calcualte ts
+      res.ts = (res.tm / res.menge) * 100;
+
+      for (let i = 0; i < futterMittelListe.length; i++) {
+        //calculate kosten per kg instead of per 100kg
+        res.kosten += futterMittelListe[i].futterMittel.kosten * (futterMittelListe[i].menge / 100);
+        //calculate MJ MEL
+        res.mj += futterMittelListe[i].futterMittel.mj * futterMittelListe[i].tm;
+        //calculate XP
+        res.xp += futterMittelListe[i].futterMittel.xp * futterMittelListe[i].tm;
+        //calculate Stärke
+        res.stärke += futterMittelListe[i].futterMittel.stärke * futterMittelListe[i].tm;
+        //calculate best. Stärke
+        res.bestStärke += futterMittelListe[i].futterMittel.bestStärke * futterMittelListe[i].tm;
+        //calculate Zucker
+        res.zucker += futterMittelListe[i].futterMittel.zucker * futterMittelListe[i].tm;
+        //calculate NDF
+        res.ndf += futterMittelListe[i].futterMittel.ndf * futterMittelListe[i].tm;
+      }
+      //divide according to formulars
+      res.mj /= res.tm;
+      res.xp /= 10 * res.tm;
+      res.stärke /= 10 * res.tm;
+      res.bestStärke /= 10 * res.tm;
+      res.zucker /= 10 * res.tm;
+      res.ndf = 0.8 * (res.ndf / 10 / res.tm);
+    }
+    //calculate zuckerStärkeRes
+    res.zuckerStärke = res.zucker + res.stärke;
+
+    //calculate pansenRes
+    res.pansen = 0;
+    if (res.stärke != 0) {
+      res.pansen = ((res.stärke - res.bestStärke) / res.stärke) * 100;
+    }
+
+    return res;
+  }
+
+  function normAdapter(min: ISetPoint, max: ISetPoint) {
+    const norm: NormsManOpt = {
+      tsMin: min.tsGehalt,
+      tsMax: max.tsGehalt,
+      mjMin: min.energiedichteMJ,
+      mjMax: max.energiedichteMJ,
+      xpMin: min.xPEiweiß,
+      xpMax: max.xPEiweiß,
+      stärkeMin: min.staerke,
+      stärkeMax: max.staerke,
+      bestStärkeMin: min.bestStaerke,
+      bestStärkeMax: max.bestStaerke,
+      zuckerMin: min.zucker,
+      zuckerMax: max.zucker,
+      ndfMin: min.peNDF,
+      ndfMax: max.peNDF,
+      pansenMin: min.pansenverfügbarerAnteilDerStaerke,
+      pansenMax: max.pansenverfügbarerAnteilDerStaerke,
+      zuckerStärkeMin: min.zuckerUndStaerke,
+      zuckerStärkeMax: max.zuckerUndStaerke
+    };
+    return norm;
+  }
+
+  function futtermittelAdapter(fm: IFuttermittel) {
+    const newFutter: FuttermittelManOpt = {
+      name: fm.name,
+      istGrundfutter: !fm.istKraftFutter,
+      ts: fm.tsInProzent,
+      mj: fm.mjNEL,
+      xp: fm.xp,
+      stärke: fm.staerke,
+      bestStärke: fm.bestStaerke,
+      zucker: fm.zucker,
+      ndf: fm.ndf,
+      adl: fm.adl,
+      rnb: fm.rnb,
+      lysin: fm.lysin,
+      meth: fm.meth,
+      kosten: fm.euroProKG
+    };
+    return newFutter;
+  }
+
+  //get relevant data from db and calcualtes first results
+  onMount(async () => {
+    //get norms from database
+
+    normsTrokensteher = normAdapter(
+      await getSetPointsMinTrockensteher(),
+      await getSetPointsMaxTrockensteher()
+    );
+    normsMilchkühe = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
+
+    //get id of current betrieb
+    const test = get(betriebsID);
+    if (test) {
+      id = test;
+    } else {
+      id = 0;
+    }
+
+    //get futtermittel from db
+    let fml = await listFuttermittelByBetrieb(id);
+
+    for (let i = 0; i < fml.length; i++) {
+      if (fml[i].checked == true) {
+        futterMittelListe.push({
+          futterMittel: futtermittelAdapter(fml[i]),
+          tm: 0,
+          menge: 0
+        });
+      }
+    }
+    //curently cosidered norm, default is trockensteher
+    norms = normsTrokensteher;
+
+    //update displayed results and colors
+    result = CalculateValues();
+    resultColors = UpdateColors();
+  });
 </script>
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
-    <table>
-      <thead>
-        <tr>
-          <th class="p-2">Name</th>
-          <th class="p-2">Trockenmasse</th>
-          <th class="p-2">Menge</th>
-          <th class="p-2">TS in %</th>
-          <th class="p-2">MJ NEL</th>
-          <th class="p-2">XP</th>
-          <th class="p-2">Stärke</th>
-          <th class="p-2">best. Stärke</th>
-          <th class="p-2">Zucker</th>
-          <th class="p-2">NDF</th>
-          <th class="p-2">Kosten</th>
-        </tr>
-      </thead>
+    <button
+      class="btn"
+      on:click={() => {
+        if (!trockensteher) {
+          buttonLabel = 'Trockensteher';
+          norms = normsTrokensteher;
+        } else {
+          buttonLabel = 'Milchkühe';
+          norms = normsMilchkühe;
+        }
+        trockensteher = !trockensteher;
+        resultColors = UpdateColors();
+      }}>{buttonLabel}</button
+    >
+    <table class="table w-full">
       <tbody>
-        <tr class="bg-base-200">
+        <tr>
+          <th>Name</th>
+          <th>Trockenmasse</th>
+          <th>Menge</th>
+          <th>TS in %</th>
+          <th>MJ NEL</th>
+          <th>XP</th>
+          <th>Stärke</th>
+          <th>best. Stärke</th>
+          <th>Zucker</th>
+          <th>NDF</th>
+          <th>ADL</th>
+          <th>RNB</th>
+          <th>Lysin</th>
+          <th>Meth.</th>
+          <th>Kosten</th>
+        </tr>
+        <tr>
           <td />
-          <td>{totalMenge}</td>
-          <td>HK</td>
-          <td class="{resultColors.ts} overflow-x-hidden">{result.ts.toFixed(2)}</td>
-          <td class="{resultColors.mj} overflow-x-hidden">{result.mj}</td>
-          <td class="{resultColors.xp} overflow-x-hidden">{result.xp.toFixed(2)}</td>
-          <td class="{resultColors.stärke} overflow-x-hidden">{result.stärke.toFixed(2)}</td>
-          <td class="{resultColors.bestStärke} overflow-x-hidden">{result.bestStärke.toFixed(2)}</td
-          >
-          <td class="{resultColors.zucker} overflow-x-hidden">{result.zucker.toFixed(2)}</td>
-          <td class="{resultColors.ndf} overflow-x-hidden">{result.ndf.toFixed(2)}</td>
-          <td class="{resultColors.kosten} overflow-x-hidden">{result.kosten.toFixed(2)}</td>
+          <td>{result.tm.toFixed(2)}</td>
+          <td>{result.menge.toFixed(2)}</td>
+          <td class={resultColors.ts}>{result.ts.toFixed(2)}</td>
+          <td class={resultColors.mj}>{result.mj.toFixed(2)}</td>
+          <td class={resultColors.xp}>{result.xp.toFixed(2)}</td>
+          <td class={resultColors.stärke}>{result.stärke.toFixed(2)}</td>
+          <td class={resultColors.bestStärke}>{result.bestStärke.toFixed(2)}</td>
+          <td class={resultColors.zucker}>{result.zucker.toFixed(2)}</td>
+          <td class={resultColors.ndf}>{result.ndf.toFixed(2)}</td>
+          <td />
+          <td />
+          <td />
+          <td />
+          <td>{result.kosten.toFixed(2)}</td>
         </tr>
         {#each futterMittelListe as fm, i}
-          <tr class={i % 2 == 1 ? 'bg-base-200' : ''}>
+          <tr>
             <td>{fm.futterMittel.name}</td>
-            <td
-              ><input
+            <td>
+              <input
                 type="number"
                 class="input input-primary"
-                bind:value={fm.menge}
+                step="0.05"
+                min="0.0"
+                bind:value={fm.tm}
                 on:change={() => {
-                  totalMenge = futterMittelListe.reduce((acc, fm) => acc + fm.menge, 0);
-                  result = calculateValues(futterMittelListe);
-                  resultColors = calculateValueColors(result);
+                  result = CalculateValues();
+                  resultColors = UpdateColors();
                 }}
               />
             </td>
-            <td>HK</td>
-            <td>{fm.futterMittel.ts}</td>
-            <td>{fm.futterMittel.mj}</td>
-            <td>{fm.futterMittel.xp}</td>
-            <td>{fm.futterMittel.stärke}</td>
-            <td>{fm.futterMittel.bestStärke}</td>
-            <td>{fm.futterMittel.zucker}</td>
-            <td>{fm.futterMittel.ndf}</td>
-            <td>{fm.futterMittel.kosten}</td>
+            <td>{fm.menge.toFixed(2)}</td>
+            <td>{fm.futterMittel.ts.toFixed(2)}</td>
+            <td>{fm.futterMittel.mj.toFixed(2)}</td>
+            <td>{fm.futterMittel.xp.toFixed(2)}</td>
+            <td>{fm.futterMittel.stärke.toFixed(2)}</td>
+            <td>{fm.futterMittel.bestStärke.toFixed(2)}</td>
+            <td>{fm.futterMittel.zucker.toFixed(2)}</td>
+            <td>{fm.futterMittel.ndf.toFixed(2)}</td>
+            <td>{fm.futterMittel.adl.toFixed(2)}</td>
+            <td>{fm.futterMittel.rnb.toFixed(2)}</td>
+            <td>{fm.futterMittel.lysin.toFixed(2)}</td>
+            <td>{fm.futterMittel.meth.toFixed(2)}</td>
+            <td>{fm.futterMittel.kosten.toFixed(2)}</td>
           </tr>
         {/each}
       </tbody>
     </table>
+
+    <div>
+      <div class="flex justify-center p-12">
+        <table class="table-compact">
+          <tr>
+            <td>Pansenverfügbarer Anteil:</td>
+            <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td>Zucker und Stärke</td>
+            <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
+          </tr>
+        </table>
+        <div>
+          <button
+            class="btn"
+            on:click={() => {
+              let out = CalculateMilkProduction(result);
+
+              if (out) {
+                window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+              } else {
+                window.alert('Error');
+              }
+            }}>Milchbildung</button
+          >
+          <button
+            class="btn"
+            on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}
+            >Als PDF exportieren</button
+          >
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <style>
-  td {
-    padding: 0.5rem;
-  }
 </style>

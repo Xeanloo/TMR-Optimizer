@@ -58,7 +58,7 @@
     },
     {
       name: 'Manuelle Optimierung',
-      href: '/content/manOpt2',
+      href: '/content/manOpt',
       pageId: 'manOpt'
     }
   ];
