@@ -52,6 +52,11 @@
       pageId: 'betrieb'
     },
     {
+      name: 'Normen',
+      href: '/content/normen',
+      pageId: 'normen'
+    },
+    {
       name: 'Optimieren',
       href: '/content/optimieren',
       pageId: 'optimieren'
