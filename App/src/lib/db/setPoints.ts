@@ -1,4 +1,4 @@
-import db from '$lib/db';
+import db from '$lib/types/db';
 import type { ISetPoint } from '$lib/types/db';
 import { Setpoint } from '$lib/types/db';
 
