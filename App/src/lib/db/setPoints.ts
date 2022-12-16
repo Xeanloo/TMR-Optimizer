@@ -1,13 +1,13 @@
-import db from '$lib/types/db';
-import type { ISetPoint } from '$lib/types/db';
-import { Setpoint } from '$lib/types/db';
+import db from './index';
+import type { ISetPoint } from '../types/db';
+import { Setpoint } from '../types/db';
 
 //adds a new setPoints to the database
-export const addSetPoint = async (sp: ISetPoint, index: number): Promise<ISetPoint> => {
-  if (sp.id) {
-    throw new Error('You cannot specify an id when creating a setPoints');
-  }
-  const id = await db.setPoints.add(sp, index);
+export const addSetPoint = async (sp: ISetPoint): Promise<ISetPoint> => {
+  //if (sp.id) {
+  //  throw new Error('You cannot specify an id when creating a setPoints');
+  //}
+  const id = await db.setPoints.add(sp, sp.id);
   return { id, ...sp };
 };
 
@@ -62,7 +62,7 @@ export const updateSetPoint = async (sp: ISetPoint): Promise<ISetPoint> => {
 //adds Setpoint if not already in the database
 export const initSetPoints = async (): Promise<void> => {
   if(getSetPointsMaxMelkend() == null && getSetPointsMaxTrockensteher() == null && getSetPointsMinMelkend() == null && getSetPointsMinTrockensteher() == null) {
-    const minMelkend = new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0);
+    const minMelkend = new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0);
 
     const maxMelkend = new Setpoint(
       'Max. Melkend',
@@ -74,7 +74,8 @@ export const initSetPoints = async (): Promise<void> => {
       22.0,
       6.0,
       26.0,
-      78.0
+      78.0,
+      4.0
     );
 
     const minTrockenstehend = new Setpoint(
@@ -87,7 +88,8 @@ export const initSetPoints = async (): Promise<void> => {
       15.0,
       0.0,
       0.0,
-      0.0
+      0.0,
+      1.0
     );
 
     const maxTrockenstehend = new Setpoint(
@@ -100,16 +102,17 @@ export const initSetPoints = async (): Promise<void> => {
       16.5,
       6.0,
       20.0,
-      78.0
+      78.0,
+      2.0
     );
 
-    await addSetPoint(minTrockenstehend, 1);
+    await addSetPoint(minTrockenstehend);
 
-    await addSetPoint(maxTrockenstehend, 2);
+    await addSetPoint(maxTrockenstehend);
 
-    await addSetPoint(minMelkend, 3);
+    await addSetPoint(minMelkend);
 
-    await addSetPoint(maxMelkend, 4);
+    await addSetPoint(maxMelkend);
   }else{
     throw("Setpoints Already in Database");
   }

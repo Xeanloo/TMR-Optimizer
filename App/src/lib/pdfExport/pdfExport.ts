@@ -176,7 +176,7 @@ export async function exportPDF(
 
       Cost: result.kosten.toFixed(2) + '€',
       //if menge is 0 set to 0 to prevent devision by 0
-      CostTM: result.menge == 0 ? '0,00€' : (result.kosten / result.menge).toFixed(2) + '€'
+      CostTM: result.menge == 0 ? '0.00€' : (result.kosten / result.menge).toFixed(2) + '€'
     };
 
     //set colors in shemas to correct colors
