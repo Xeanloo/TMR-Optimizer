@@ -1,13 +1,14 @@
 <script lang="ts">
   import {
-    listFuttermittelByBetrieb,
-    createFuttermittelDB,
-    updateFuttermittel,
-    getFuttermittel,
-    deleteFuttermittel
-  } from '$lib/db/cowFood';
-  import type { IBetrieb, IFuttermittel } from '$lib/types/db';
-  import { getBetriebByID } from '$lib/db/farmers';
+    getSetPointsMinTrockensteher,
+    getSetPointsMaxTrockensteher,
+    getSetPointsMinMelkend,
+    getSetPointsMaxMelkend,
+    updateSetPoint,
+    getElementById,
+    listSetPoints,
+  } from '$lib/db/setPoints';
+  import type { ISetPoint,} from '$lib/types/db';
   import { backLink } from '$lib/stores';
   import { onMount } from 'svelte';
   import db from '$lib/db';
@@ -18,38 +19,30 @@
   import { pageId, betriebsID } from '$lib/stores';
   import { get } from 'svelte/store';
 
-  let betriebId: number;
+  //let betriebId: number;
   const pageSize = 1;
 
   // Variables for displaying tasks in a paginited way
-  let futtermitteln: IFuttermittel[] = [];
-  let currentFood: IFuttermittel | null = null;
+  let setPoints: ISetPoint[] = [];
+  let currentSetPoint: ISetPoint | null = null;
   let currentPage = 1;
   let totalPages = 1;
 
   // Variables for showing profile state
-  let betrieb: IBetrieb | null = null;
+ // let betrieb: IBetrieb | null = null;
 
   //vars to save input
-  let futtmitName = '';
-  let futtmitId = -1;
-  let ts = 0;
-  let mjnel = 0;
-  let xp = 0;
-  let lysin = 0;
-  let staerke = 0;
+  let setPointBezeichnung = '';
+  let setPointId = -1;
+  let tsGehalt = 0;
+  let energieDichte = 0;
+  let peNDF = 0;
+  let xPEiweiß = 0;
   let zucker = 0;
-  let ndf = 0;
-  let rnb = 0;
-  let adl = 0;
-  let preis = 0;
-  let eiweiß = 0;
-  let energiedichte = 0;
+  let staerke = 0;
   let bestStaerke = 0;
-  let meth = 0;
-  let previousCache = 0;
-  let checkedVar = false;
-  let istKF = false;
+  let zuckerUndStaerke = 0;
+  let pansenverfügbarerAnteilDerStaerke = 0;
 
   let selectedValue = '';
 
@@ -62,26 +55,21 @@
   };
   */
 
+  //Was 
   //copy paste template
   onMount(async () => {
     backLink.set('/');
-    const test = get(betriebsID);
-    if (test) {
-      betriebId = test;
-    } else {
-      betriebId = 0;
-    }
     //betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
-    console.log('guttmit betID', betriebId);
-    futtermitteln = await listFuttermittelByBetrieb(betriebId);
+    setPoints = await listSetPoints();
     //await gotoPage(1);
   });
 
-  function setCurrentFood(IFuttermittel: IFuttermittel) {
-    currentFood = IFuttermittel;
+  function setCurrentSetPoint(iSetPoint: ISetPoint) {
+    currentSetPoint = iSetPoint;
   }
 
-  //get value of selected option in dropdown menu. returns id of selected food
+  //Was?
+  //get value of selected option in dropdown menu. returns id of selected setPoint
   async function getSelectValue() {
     var selectedValue: number = +(document.getElementById('FuttMitDropdown') as HTMLInputElement)
       .value;
@@ -89,157 +77,113 @@
     return selectedValue;
   }
 
-  //set values of input fields to values of selected food
+  //set values of input fields to values of selected setPoint
   async function setValues(id: number) {
     console.log('id: ' + id);
-    var selectedFood = await getFuttermittel(id);
-    console.log('selectedFood: ' + selectedFood);
-    if (selectedFood.id !== undefined) {
-      futtmitId = selectedFood.id;
+    var selectedsetPoint = await getSetPointById(id);
+    console.log('selectedsetPoint: ' + selectedsetPoint);
+    if (selectedsetPoint.id !== undefined) {
+      setPointId = selectedsetPoint.id;
     }
-    futtmitName = selectedFood.name;
-    ts = selectedFood.tsInProzent;
-    mjnel = selectedFood.mjNEL;
-    xp = selectedFood.xp;
-    lysin = selectedFood.lysin;
-    staerke = selectedFood.staerke;
-    zucker = selectedFood.zucker;
-    ndf = selectedFood.ndf;
-    rnb = selectedFood.rnb;
-    adl = selectedFood.adl;
-    preis = selectedFood.euroProKG;
-    eiweiß = selectedFood.eiweiß;
-    energiedichte = selectedFood.energiedichte;
-    bestStaerke = selectedFood.bestStaerke;
-    meth = selectedFood.meth;
-    previousCache = selectedFood.mengeLetzteBerrechnung;
-    checkedVar = selectedFood.checked;
-    istKF = selectedFood.istKraftFutter;
+    setPointBezeichnung = selectedsetPoint.bezeichnung;
+    ts = selectedsetPoint.tsGehalt;
+    energieDichte = selectedsetPoint.energieDichteMJ;
+    peNDF = selectedsetPoint.peNDF;
+    xPEiweiß = selectedsetPoint.xPEiweiß;
+    zucker = selectedsetPoint.staerkezucker;
+    staerke = selectedsetPoint.staerke;
+    bestStaerke = selectedsetPoint.bestStaerke;
+    zuckerUndStaerke = selectedsetPoint.zuckerUndStaerke;
+    pansenverfügbarerAnteilDerStaerke = selectedsetPoint.pansenverfügbarerAnteilDerStaerke;
   }
 
-  //save input values to db if id is set, else create new food
-  async function saveFood() {
-    let food: IFuttermittel = {
-      id: futtmitId,
-      name: futtmitName,
-      tsInProzent: ts,
-      mjNEL: mjnel,
-      xp: xp,
-      lysin: lysin,
-      staerke: staerke,
+  //save input values to db if id is set, else create new setPoint
+  async function savesetPoint() {
+    let setPoint: ISetPoint = {
+      id: id,
+      name: bezeichnung,
+      tsGehalt: tsGehalt,
+      energieDichteMJ: energieDichteMJ,
+      peNDF: peNDF,
+      xPEiweiß: xPEiweiß,
       zucker: zucker,
-      ndf: ndf,
-      rnb: rnb,
-      adl: adl,
-      euroProKG: preis,
-      eiweiß: eiweiß,
-      energiedichte: energiedichte,
+      staerke: staerke,
       bestStaerke: bestStaerke,
-      meth: meth,
-      mengeLetzteBerrechnung: previousCache,
-      betriebID: betriebId,
-      checked: checkedVar,
-      istKraftFutter: istKF
+      zuckerUndStaerke: zuckerUndStaerke,
+      pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
     };
-    if (futtmitId !== -1) {
-      let food: IFuttermittel = {
-        id: futtmitId,
-        name: futtmitName,
-        tsInProzent: ts,
-        mjNEL: mjnel,
-        xp: xp,
-        lysin: lysin,
-        staerke: staerke,
-        zucker: zucker,
-        ndf: ndf,
-        rnb: rnb,
-        adl: adl,
-        euroProKG: preis,
-        eiweiß: eiweiß,
-        energiedichte: energiedichte,
-        bestStaerke: bestStaerke,
-        meth: meth,
-        mengeLetzteBerrechnung: previousCache,
-        betriebID: betriebId,
-        checked: checkedVar,
-        istKraftFutter: istKF
+    if (setPointId !== -1) {
+      let setPoint: ISetPoint = {
+      id: id,
+      name: bezeichnung,
+      tsGehalt: tsGehalt,
+      energieDichteMJ: energieDichteMJ,
+      peNDF: peNDF,
+      xPEiweiß: xPEiweiß,
+      zucker: zucker,
+      staerke: staerke,
+      bestStaerke: bestStaerke,
+      zuckerUndStaerke: zuckerUndStaerke,
+      pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
       };
-      await updateFuttermittel(food);
+      await updateSetPoint(setPoint);
     } else {
-      let food: IFuttermittel = {
-        name: futtmitName,
-        tsInProzent: ts,
-        mjNEL: mjnel,
-        xp: xp,
-        lysin: lysin,
-        staerke: staerke,
+      let setPoint: ISetpoint = {
+        id: id,
+        name: bezeichnung,
+        tsGehalt: tsGehalt,
+        energieDichteMJ: energieDichteMJ,
+        peNDF: peNDF,
+        xPEiweiß: xPEiweiß,
         zucker: zucker,
-        ndf: ndf,
-        rnb: rnb,
-        adl: adl,
-        euroProKG: preis,
-        eiweiß: eiweiß,
-        energiedichte: energiedichte,
+        staerke: staerke,
         bestStaerke: bestStaerke,
-        meth: meth,
-        mengeLetzteBerrechnung: previousCache,
-        betriebID: betriebId,
-        checked: checkedVar,
-        istKraftFutter: istKF
+        zuckerUndStaerke: zuckerUndStaerke,
+        pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
       };
-      await createFuttermittelDB(food);
+      await addSetPoint(setPoint);
       window.location.reload();
     }
   }
 
-  //Set values of input fields to default values if new food is created
+  //Set values of input fields to default values if new setPoint is created
   async function selectFunction() {
     let selectedValue = await getSelectValue();
 
     if (selectedValue === -999) {
-      futtmitId = -1;
-      futtmitName = '';
-      ts = 0;
-      mjnel = 0;
-      xp = 0;
-      lysin = 0;
-      staerke = 0;
-      zucker = 0;
-      ndf = 0;
-      rnb = 0;
-      adl = 0;
-      preis = 0;
-      eiweiß = 0;
-      energiedichte = 0;
-      bestStaerke = 0;
-      meth = 0;
-      previousCache = 0;
-      checkedVar = false;
-      istKF = false;
+      let setPointBezeichnung = '';
+    	let setPointId = -1;
+      let tsGehalt = 0;
+      let energieDichte = 0;
+      let peNDF = 0;
+      let xPEiweiß = 0;
+      let zucker = 0;
+      let staerke = 0;
+      let bestStaerke = 0;
+      let zuckerUndStaerke = 0;
+      let pansenverfügbarerAnteilDerStaerke = 0;
     } else {
       await setValues(selectedValue);
     }
   }
-
-  //page.set('futtermittel');
   pageId.set('normen');
 </script>
 
 <div class="flex justify-center mt-12 mb-12 ">
   <div class="card w-5/6 bg-base-100 shadow-xl">
     <div class="flex justify-center">
-      <!-- Dropdown to select Futtermittel-->
+      <!-- Dropdown to select SetPoint-->
       <select
         class="p-2 rounded-lg"
-        name="Futtermittel"
-        id="FuttMitDropdown"
+        name="SetPoint"
+        id="SetPointDropDown"
         on:change={async () => {
           await selectFunction();
         }}
       >
-        {#each futtermitteln as futtmit}
-          <option value={futtmit.id}>
-            {futtmit.name}
+        {#each setPoint as setPnT}
+          <option value={setPnT.id}>
+            {setPnT.name}
           </option>
         {/each}
         <option value="-999">Neue Futtermittel</option>
@@ -263,68 +207,50 @@
           class="grid grid-cols-2 gap-4 flex-grow m-4 p-3 bg-base-100 rounded-lg place-items-center"
         >
           <!-------------------------- label for input name -------------------------->
-          <label class="label" for="futtmitName"> Futtermittel Name </label>
+          <label class="label" for="setPnTName"> SetPointName </label>
           <input
             type="text"
-            id="futtmitName"
+            id="setPnTName"
             placeholder="Name"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={futtmitName}
-          />
-          <!--------------- checkbox to choose or unchoose futtermittel ------------>
-          <!-- Value has to be binded -->
-          <label class="label" for="futtmitChecked"> In Berechnung einbeziehen </label>
-          <input
-            type="checkbox"
-            id="futtmitChecked"
-            class="checkbox checkbox-primary checkbox-lg"
-            bind:checked={checkedVar}
+            bind:value={setPnTName}
           />
 
           <!-------------------------- label for input ts -------------------------->
-          <label class="label" for="ts"> TS </label>
+          <label class="label" for="tsGehalt"> ts </label>
           <input
             type="number"
-            id="ts"
-            placeholder="TS in %"
+            id="tsGehalt"
+            placeholder="tsGehalt in %"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={ts}
+            bind:value={tsGehalt}
           />
-          <!-------------------------- label for input mjnel -------------------------->
-          <label class="label" for="mjnel"> MJ NEL </label>
+          <!-------------------------- label for input EnergiedichteMJ -------------------------->
+          <label class="label" for="energiedichteMJ"> energieDichteMJ </label>
           <input
             type="number"
-            id="mjnel"
-            placeholder="TS in %"
+            id="energiedichteMJ"
+            placeholder="in MJ pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={mjnel}
+            bind:value={energieDichteMJ}
           />
           <!-------------------------- label for input XP -------------------------->
-          <label class="label" for="xp"> XP </label>
+          <label class="label" for="peNDF"> PENDF </label>
           <input
             type="number"
-            id="xp"
-            placeholder="in g pro kg TS"
-            class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={xp}
+            id="peNDF"
+            placeholder="peNDF
+            class="input w-full max-w-xs border-zinc-900 hover:border-transparent"
+            bind:value={peNDF}
           />
-          <!-------------------------- label for input lysin -------------------------->
-          <label class="label" for="lysin"> Lysin </label>
+          <!-------------------------- label for input yPEiweiß -------------------------->
+          <label class="label" for="xPEiweiß"> xPEiweiß </label>
           <input
             type="number"
-            id="lysin"
-            placeholder="in g pro kg TS"
+            id="xPEiweiß"
+            placeholder="xPEiweiß"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={lysin}
-          />
-          <!-------------------------- label for input staerke -------------------------->
-          <label class="label" for="staerke"> Stärke </label>
-          <input
-            type="number"
-            id="staerke"
-            placeholder="in g pro kg TS"
-            class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={staerke}
+            bind:value={xPEiweiß}
           />
           <!-------------------------- label for input zucker -------------------------->
           <label class="label" for="zucker"> Zucker </label>
@@ -335,41 +261,41 @@
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={zucker}
           />
-          <!-------------------------- label for input NDF -------------------------->
-          <label class="label" for="ndf"> NDF </label>
+          <!-------------------------- label for input staerke -------------------------->
+          <label class="label" for="staerke"> Staerke </label>
           <input
             type="number"
-            id="ndf"
-            placeholder="NDF"
+            id="staerke"
+            placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={ndf}
+            bind:value={staerke}
           />
-          <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="rnb"> RNB </label>
+          <!-------------------------- label for input bestStaerke -------------------------->
+          <label class="label" for="bestStaerke"> bestStaerke </label>
           <input
             type="number"
-            id="ndf"
-            placeholder="rnb"
+            id="bestStaerke"
+            placeholder="bestStaerke"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={rnb}
+            bind:value={bestStaerke}
           />
-          <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="adl"> ADL </label>
+          <!-------------------------- label for input ZuckerUndStaerke -------------------------->
+          <label class="label" for="zuckerUndStaerke"> ZuckerUndStaerke </label>
           <input
             type="number"
-            id="adl"
-            placeholder="ADL"
+            id="zuckerUndStaerke"
+            placeholder="zuckerUndStaerke"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={adl}
+            bind:value={zuckerUndStaerke}
           />
-          <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="preis"> Preis </label>
+          <!-------------------------- label for input pansenverfügbarerAnteilDerStaerke -------------------------->
+          <label class="label" for="pansenverfügbarerAnteilDerStaerke"> pansenverfügbarerAnteilDerStaerke </label>
           <input
             type="number"
-            id="preis"
-            placeholder="preis"
+            id="pansenverfügbarerAnteilDerStaerke"
+            placeholder="pansenverfügbarerAnteilDerStaerke"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={preis}
+            bind:value={pansenverfügbarerAnteilDerStaerke}
           />
         </div>
       </div>
@@ -380,16 +306,8 @@
         <button
           class="btn bg-green-600 m-6"
           on:click={async () => {
-            await saveFood();
+            await savesetPoint();
           }}>Speichern</button
-        >
-        <button
-          class="btn bg-red-600 m-6"
-          on:click={async () => {
-            console.log('deleting futtmitId', futtmitId);
-            await deleteFuttermittel(futtmitId);
-            window.location.reload();
-          }}>Löschen</button
         >
       </div>
     </div>
