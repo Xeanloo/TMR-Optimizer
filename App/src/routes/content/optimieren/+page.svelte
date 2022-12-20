@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { listFuttermittelByBetriebArr } from '$lib/db/cowFood';
+  import { listFuttermittelByBetrieb, listFuttermittelByBetriebArr } from '$lib/db/cowFood';
   import { betriebsID, pageId } from '$lib/stores';
   import { dataset_dev } from 'svelte/internal';
   import { onMount } from 'svelte';
@@ -8,6 +8,74 @@
   import { getBetriebByID, listAllBetriebe } from '$lib/db/farmers';
   import { backLink } from '$lib/stores';
   import { get } from 'svelte/store';
+
+//imports, vars and functions for result display
+  import {UpdateColors, FuttermittelAdapter, normAdapter} from "$lib/displayFunctions"
+  import {successColor, warningColor, errorColor} from "$lib/displayFunctions"
+  import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
+  import { exportPDF } from '$lib/pdfExport/pdfExport';
+  import type {ResultManOpt, ResultColorsManOpt, NormsManOpt, FutterMittelListe} from '$lib/types/view';
+  import { getSetPointsMaxMelkend, getSetPointsMaxTrockensteher, getSetPointsMinMelkend, getSetPointsMinTrockensteher } from '$lib/db/setPoints';
+  
+  let visible = false;
+
+  //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
+  let futterMittelListe: FutterMittelListe = [];
+
+  //saves relevant norms, loaded from db in onMount()
+  let norms: NormsManOpt;
+
+  let result: ResultManOpt = {
+    tm: 10,
+    menge: 0,
+    ts: 0,
+    mj: 0,
+    xp: 0,
+    stärke: 0,
+    bestStärke: 0,
+    zucker: 0,
+    ndf: 0,
+    kosten: 0,
+    pansen: 0,
+    zuckerStärke: 0
+  };
+
+  //saves the colors by field, overwritten at runtime from updateColors()
+  let resultColors: ResultColorsManOpt = {
+    tm: errorColor,
+    menge: errorColor,
+    ts: errorColor,
+    mj: errorColor,
+    xp: errorColor,
+    stärke: errorColor,
+    bestStärke: errorColor,
+    zucker: errorColor,
+    ndf: errorColor,
+    kosten: errorColor,
+    pansen: errorColor,
+    zuckerStärke: errorColor
+  };
+
+  //todo
+  function DataResultAdapter(data: string){
+    let result: ResultManOpt = {
+      tm: 0,
+      menge: 0,
+      ts: 0,
+      mj: 0,
+      xp: 0,
+      stärke: 0,
+      bestStärke: 0,
+      zucker: 0,
+      ndf: 0,
+      kosten: 0,
+      pansen: 0,
+      zuckerStärke: 0
+    };
+    return result;
+  }
+
+//end of imports, vars and functions for result display
 
   let betriebId: number;
   const pageSize = 1;
@@ -53,6 +121,19 @@
     melkendeKuehe = betrieb.melkendeKühe;
     trockensteher = betrieb.trockenStehendeKühe;
     betriebsID.set(betriebId);
+
+    //get futtermittel from db
+    let fml = await listFuttermittelByBetrieb(betriebId);
+    for (let i = 0; i < fml.length; i++) {
+          if (fml[i].checked == true) {
+            futterMittelListe.push({
+              futterMittel: FuttermittelAdapter(fml[i]),
+              tm: 0,
+              menge: 0
+            });
+          }
+        }
+
   });
 
   let buttonLabel = 'Trockensteher'; //true = trockenstehende, false = melkende
@@ -115,16 +196,130 @@
         window.channelPython(a, (data) => {
           window.datas = data;
           console.log(data);
+
         });
+        //prepare and display results
+        
+        //result = DataResultAdapter(data);
+         
+        if(trock){
+          norms = normAdapter(
+            await getSetPointsMinTrockensteher(),
+            await getSetPointsMaxTrockensteher())
+        }else{
+          norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
+        }
+
+        resultColors = UpdateColors(result, norms);
+        visible = true;
+
       }}>OPTIMIZE</button
     >
   </div>
 </div>
 
-<h1
+{#if visible}
+<div class="flex justify-center lg:flex-row flex-none">
+  <div class="card bg-base-400 shadow-xl p-2 gap-3">
+    <table class="table w-full">
+      <tbody>
+        <tr>
+          <th>Name</th>
+          <th>Trockenmasse</th>
+          <th>Menge</th>
+          <th>TS in %</th>
+          <th>MJ NEL</th>
+          <th>XP</th>
+          <th>Stärke</th>
+          <th>best. Stärke</th>
+          <th>Zucker</th>
+          <th>NDF</th>
+          <th>ADL</th>
+          <th>RNB</th>
+          <th>Lysin</th>
+          <th>Meth.</th>
+          <th>Kosten</th>
+        </tr>
+        <tr>
+          <td />
+          <td>{result.tm.toFixed(2)}</td>
+          <td>{result.menge.toFixed(2)}</td>
+          <td class={resultColors.ts}>{result.ts.toFixed(2)}</td>
+          <td class={resultColors.mj}>{result.mj.toFixed(2)}</td>
+          <td class={resultColors.xp}>{result.xp.toFixed(2)}</td>
+          <td class={resultColors.stärke}>{result.stärke.toFixed(2)}</td>
+          <td class={resultColors.bestStärke}>{result.bestStärke.toFixed(2)}</td>
+          <td class={resultColors.zucker}>{result.zucker.toFixed(2)}</td>
+          <td class={resultColors.ndf}>{result.ndf.toFixed(2)}</td>
+          <td />
+          <td />
+          <td />
+          <td />
+          <td>{result.kosten.toFixed(2)}</td>
+        </tr>
+        {#each futterMittelListe as fm}
+          <tr>
+            <td>{fm.futterMittel.name}</td>
+            <td>tm</td>
+            <td>{fm.menge.toFixed(2)}</td>
+            <td>{fm.futterMittel.ts.toFixed(2)}</td>
+            <td>{fm.futterMittel.mj.toFixed(2)}</td>
+            <td>{fm.futterMittel.xp.toFixed(2)}</td>
+            <td>{fm.futterMittel.stärke.toFixed(2)}</td>
+            <td>{fm.futterMittel.bestStärke.toFixed(2)}</td>
+            <td>{fm.futterMittel.zucker.toFixed(2)}</td>
+            <td>{fm.futterMittel.ndf.toFixed(2)}</td>
+            <td>{fm.futterMittel.adl.toFixed(2)}</td>
+            <td>{fm.futterMittel.rnb.toFixed(2)}</td>
+            <td>{fm.futterMittel.lysin.toFixed(2)}</td>
+            <td>{fm.futterMittel.meth.toFixed(2)}</td>
+            <td>{fm.futterMittel.kosten.toFixed(2)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+
+    <div>
+      <div class="flex justify-center p-12">
+        <table class="table-compact">
+          <tr>
+            <td>Pansenverfügbarer Anteil:</td>
+            <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td>Zucker und Stärke</td>
+            <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
+          </tr>
+        </table>
+        <div>
+          <button
+            class="btn"
+            on:click={() => {
+              let out = CalculateMilkProduction(result);
+
+              if (out) {
+                window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+              } else {
+                window.alert('Error');
+              }
+            }}>Milchbildung</button
+          >
+          <button
+            class="btn"
+            on:click={() => exportPDF(futterMittelListe, result, resultColors, trock)}
+            >Als PDF exportieren</button
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{/if}
+
+<button
   on:click={() => {
     console.log(window.datas);
   }}
 >
   opt
-</h1>
+</button>

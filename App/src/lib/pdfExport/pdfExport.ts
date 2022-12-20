@@ -16,6 +16,7 @@ export async function exportPDF(
   resultColors: ResultColorsManOpt,
   trockensteher: boolean
 ) {
+
   //get id of current betrieb
   const test = get(betriebsID);
   let id: number;
@@ -33,19 +34,26 @@ export async function exportPDF(
 
   let numCows: number;
 
+  //this kills electron
   if (trockensteher) {
     if (betrieb.trockenStehendeKühe < 1) {
-      return 'Keine Trockenstehenden Kühe!';
+      console.log('Keine Trockenstehenden Kühe!');
+      return ;
     } else {
       numCows = betrieb.trockenStehendeKühe;
     }
   } else {
     if (betrieb.trockenStehendeKühe < 1) {
-      return 'Keine Milchkühe!';
+      console.log('Keine Milchkühe!');
+      return ;
     } else {
       numCows = betrieb.trockenStehendeKühe;
     }
   }
+
+  console.log("here?");
+
+  console.log("generating pages");
 
   //number of Futtermittels per page
   const pageSize = 20;
@@ -61,6 +69,8 @@ export async function exportPDF(
 
   //array holding values for futtermittel on the pdf
   const store = [];
+
+  console.log("prepFuttermittel");
 
   //perpare all futtermittels
   for (let i = 0; i < numPages; i++) {
@@ -256,12 +266,14 @@ export async function exportPDF(
     inputs.push(newInput);
   }
 
+  console.log("test");
+
   generate({ template, inputs }).then((pdf) => {
     // Browser
     const blob = new Blob([pdf.buffer], { type: 'application/pdf' });
-    window.open(URL.createObjectURL(blob));
+    console.log(window.open(URL.createObjectURL(blob)),"test");
 
-    // Node.js
-    //fs.writeFileSync(path.join(__dirname, `test.pdf`), pdf);
+    //Node.js
+    //fs.writeFileSync(`test.pdf`, pdf);
   });
 }

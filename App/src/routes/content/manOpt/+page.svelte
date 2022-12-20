@@ -15,18 +15,16 @@
     getSetPointsMinMelkend,
     getSetPointsMinTrockensteher
   } from '$lib/db/setPoints';
-  import type { IFuttermittel, ISetPoint } from '$lib/types/db';
   import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
   import { betriebsID } from '$lib/stores';
   import { get } from 'svelte/store';
 
+  import{FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions"
+  import{successColor, warningColor, errorColor} from "$lib/displayFunctions"
+
+
   //saves id of current betrieb
   let id: number;
-
-  //define additional colors
-  const successColor = 'bg-success text-success-content';
-  const warningColor = 'bg-warning text-warning-content';
-  const errorColor = 'bg-error text-error-content';
 
   //Variables needed to switch button text and load correct norms
   let trockensteher = true;
@@ -75,57 +73,6 @@
 
   //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
   let futterMittelListe: FutterMittelListe = [];
-
-  //updates cellcolors based on current values in result and norms
-  //returns ResultColorsManOpt
-  function UpdateColors(): ResultColorsManOpt {
-    let resCol: ResultColorsManOpt = {
-      tm: errorColor,
-      menge: errorColor,
-      ts: errorColor,
-      mj: errorColor,
-      xp: errorColor,
-      stärke: errorColor,
-      bestStärke: errorColor,
-      zucker: errorColor,
-      ndf: errorColor,
-      kosten: errorColor,
-      pansen: errorColor,
-      zuckerStärke: errorColor
-    };
-
-    let key;
-
-    let resColKey: keyof typeof resCol;
-    let resultKey: keyof typeof result;
-    let normsMinKey: keyof typeof norms;
-    let normsMaxKey: keyof typeof norms;
-
-    //iterate over all keys in resCol, keys without proper values in norms are ignored
-    for (key in resCol) {
-      //turn key from string to actual key type for each object
-      resColKey = key as keyof typeof resCol;
-      resultKey = key as keyof typeof result;
-      normsMinKey = (key + 'Min') as keyof typeof norms;
-      normsMaxKey = (key + 'Max') as keyof typeof norms;
-
-      //check if result is outside of the 5% grace region
-      if (
-        result[resultKey] < norms[normsMinKey] * 0.95 ||
-        result[resultKey] > norms[normsMaxKey] * 1.05
-      ) {
-        resCol[resColKey] = errorColor;
-        //check if result is inside of the 5% grace region but outside of the norm values
-      } else if (result[resultKey] < norms[normsMinKey] || result[resultKey] > norms[normsMaxKey]) {
-        resCol[resColKey] = warningColor;
-
-        //result is inside norm values
-      } else {
-        resCol[resColKey] = successColor;
-      }
-    }
-    return resCol;
-  }
 
   //updates all dynamic values based on elements in futterMittleListe and current input
   //returns ResultManOpt
@@ -203,50 +150,6 @@
     return res;
   }
 
-  function normAdapter(min: ISetPoint, max: ISetPoint) {
-    const norm: NormsManOpt = {
-      tsMin: min.tsGehalt,
-      tsMax: max.tsGehalt,
-      mjMin: min.energiedichteMJ,
-      mjMax: max.energiedichteMJ,
-      xpMin: min.xPEiweiß,
-      xpMax: max.xPEiweiß,
-      stärkeMin: min.staerke,
-      stärkeMax: max.staerke,
-      bestStärkeMin: min.bestStaerke,
-      bestStärkeMax: max.bestStaerke,
-      zuckerMin: min.zucker,
-      zuckerMax: max.zucker,
-      ndfMin: min.peNDF,
-      ndfMax: max.peNDF,
-      pansenMin: min.pansenverfügbarerAnteilDerStaerke,
-      pansenMax: max.pansenverfügbarerAnteilDerStaerke,
-      zuckerStärkeMin: min.zuckerUndStaerke,
-      zuckerStärkeMax: max.zuckerUndStaerke
-    };
-    return norm;
-  }
-
-  function futtermittelAdapter(fm: IFuttermittel) {
-    const newFutter: FuttermittelManOpt = {
-      name: fm.name,
-      istGrundfutter: !fm.istKraftFutter,
-      ts: fm.tsInProzent,
-      mj: fm.mjNEL,
-      xp: fm.xp,
-      stärke: fm.staerke,
-      bestStärke: fm.bestStaerke,
-      zucker: fm.zucker,
-      ndf: fm.ndf,
-      adl: fm.adl,
-      rnb: fm.rnb,
-      lysin: fm.lysin,
-      meth: fm.meth,
-      kosten: fm.euroProKG
-    };
-    return newFutter;
-  }
-
   //get relevant data from db and calcualtes first results
   onMount(async () => {
     //get norms from database
@@ -271,7 +174,7 @@
     for (let i = 0; i < fml.length; i++) {
       if (fml[i].checked == true) {
         futterMittelListe.push({
-          futterMittel: futtermittelAdapter(fml[i]),
+          futterMittel: FuttermittelAdapter(fml[i]),
           tm: 0,
           menge: 0
         });
@@ -282,7 +185,7 @@
 
     //update displayed results and colors
     result = CalculateValues();
-    resultColors = UpdateColors();
+    resultColors = UpdateColors(result, norms);
   });
 </script>
 
@@ -299,7 +202,7 @@
           norms = normsMilchkühe;
         }
         trockensteher = !trockensteher;
-        resultColors = UpdateColors();
+        resultColors = UpdateColors(result, norms);
       }}>{buttonLabel}</button
     >
     <table class="table w-full">
@@ -350,7 +253,7 @@
                 bind:value={fm.tm}
                 on:change={() => {
                   result = CalculateValues();
-                  resultColors = UpdateColors();
+                  resultColors = UpdateColors(result, norms);
                 }}
               />
             </td>
