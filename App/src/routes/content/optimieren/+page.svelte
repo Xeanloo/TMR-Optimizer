@@ -136,185 +136,218 @@
 
   });
 
-  let buttonLabel = 'Trockensteher'; //true = trockenstehende, false = melkende
-  let buttonLabel2 = 'nur Grundfutter'; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
+  let buttonLabel = 'Trockensteher (click zu ändern)'; //true = trockenstehende, false = melkende
+  let buttonLabel2 = 'nur Grundfutter (click zu ändern)'; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
 
   pageId.set('optimieren');
 </script>
 
-<div class="flex justify-center lg:flex-row flex-none">
-  <div class="card bg-base-400 shadow-xl p-2 gap-3">
-    <button
-      class="btn btn-primary"
-      on:click={() => {
-        if (!trock) {
-          buttonLabel = 'Milchkühe (click zu ändern)';
-        } else {
-          buttonLabel = 'Trockensteher (click zu ändern)';
-        }
-        trock = !trock;
-      }}>{buttonLabel}</button
-    >
 
-    <label class="label" for="grundfuttSumme"> Summe von Grundfutter </label>
-    <input
-      type="number"
-      id="grundfuttSumme"
-      placeholder=""
-      class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-      bind:value={grundfuttSumme}
-    />
+<div class="flex justify-center mt-12 mb-12">
 
-    <label class="label" for="kraftfuttSumme"> Summe von Kraftfutter </label>
-    <input
-      type="number"
-      id="kraftfuttSumme"
-      placeholder=""
-      class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-      bind:value={kraftfuttSumme}
-    />
+  <div class="card w-5/6 bg-base-100 shadow-xl p-2">
+  
+    <!-- For now this button and toggle down below is redundant, one has to be set deprecated after Team-Meeting-->
+    <div class="flex justify-center lg:flex-row">
+      <div class="card w-4/6 bg-base-400 shadow-xl p-2 gap-3">
+        <button
+          class="btn btn-primary"
+          on:click={() => {
+            if (!trock) {
+              buttonLabel = 'Milchkühe (click zu ändern)';
+            } else {
+              buttonLabel = 'Trockensteher (click zu ändern)';
+            }
+            trock = !trock;
+          }}>{buttonLabel}</button
+        >
 
-    <button
-      class="btn btn-secondary "
-      on:click={() => {
-        if (!nurGrundfutter) {
-          buttonLabel2 = 'nur Grundfutter optimieren (click zu ändern)';
-        } else {
-          buttonLabel2 = 'Grundfutter mit Kraftufutter optimieren (click zu ändern)';
-        }
-        nurGrundfutter = !nurGrundfutter;
-      }}>{buttonLabel2}</button
-    >
-
-    <button
-      class="btn btn-accent"
-      on:click={async () => {
-        var a = await listFuttermittelByBetriebArr(betriebId);
-        a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
-        //var a = s.toString();
-
-        window.channelPython(a, (data) => {
-          window.datas = data;
-          console.log(data);
-
-        });
-        //prepare and display results
+        <!--Toggle to choose optimization with Milchkühe or Trockensteher-->
+        <div class="flex justify-center p-2">
+          <p class="pr-2">Trockensteher</p>
+          <input type="checkbox" class="toggle" bind:checked={trock} />
+          <p class="pl-2">Milchkühe</p>
+        </div>
+    
+        <div class="flex justify-center p-2">
+          <label class="label" for="grundfuttSumme"> Menge Grundfutter </label>
+        <input
+          type="number"
+          id="grundfuttSumme"
+          placeholder=""
+          class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+          bind:value={grundfuttSumme}
+        />
+        </div>
         
-        //result = DataResultAdapter(data);
-         
-        if(trock){
-          norms = normAdapter(
-            await getSetPointsMinTrockensteher(),
-            await getSetPointsMaxTrockensteher())
-        }else{
-          norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
-        }
+        <div class="flex justify-center p-2">
+          <label class="label" for="kraftfuttSumme"> Menge Kraftfutter </label>
+        <input
+          type="number"
+          id="kraftfuttSumme"
+          placeholder=""
+          class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+          bind:value={kraftfuttSumme}
+        />
+        </div>
 
-        resultColors = UpdateColors(result, norms);
-        visible = true;
+        
+        
+        <!-- Deprecated
+        <button
+          class="btn btn-secondary "
+          on:click={() => {
+            if (!nurGrundfutter) {
+              buttonLabel2 = 'nur Grundfutter optimieren (click zu ändern)';
+            } else {
+              buttonLabel2 = 'Grundfutter mit Kraftfutter optimieren (click zu ändern)';
+            }
+            nurGrundfutter = !nurGrundfutter;
+          }}>{buttonLabel2}</button
+        >-->
+        
 
-      }}>OPTIMIZE</button
-    >
-  </div>
-</div>
-
-{#if visible}
-<div class="flex justify-center lg:flex-row flex-none">
-  <div class="card bg-base-400 shadow-xl p-2 gap-3">
-    <table class="table w-full">
-      <tbody>
-        <tr>
-          <th>Name</th>
-          <th>Trockenmasse</th>
-          <th>Menge</th>
-          <th>TS in %</th>
-          <th>MJ NEL</th>
-          <th>XP</th>
-          <th>Stärke</th>
-          <th>best. Stärke</th>
-          <th>Zucker</th>
-          <th>NDF</th>
-          <th>ADL</th>
-          <th>RNB</th>
-          <th>Lysin</th>
-          <th>Meth.</th>
-          <th>Kosten</th>
-        </tr>
-        <tr>
-          <td />
-          <td>{result.tm.toFixed(2)}</td>
-          <td>{result.menge.toFixed(2)}</td>
-          <td class={resultColors.ts}>{result.ts.toFixed(2)}</td>
-          <td class={resultColors.mj}>{result.mj.toFixed(2)}</td>
-          <td class={resultColors.xp}>{result.xp.toFixed(2)}</td>
-          <td class={resultColors.stärke}>{result.stärke.toFixed(2)}</td>
-          <td class={resultColors.bestStärke}>{result.bestStärke.toFixed(2)}</td>
-          <td class={resultColors.zucker}>{result.zucker.toFixed(2)}</td>
-          <td class={resultColors.ndf}>{result.ndf.toFixed(2)}</td>
-          <td />
-          <td />
-          <td />
-          <td />
-          <td>{result.kosten.toFixed(2)}</td>
-        </tr>
-        {#each futterMittelListe as fm}
-          <tr>
-            <td>{fm.futterMittel.name}</td>
-            <td>tm</td>
-            <td>{fm.menge.toFixed(2)}</td>
-            <td>{fm.futterMittel.ts.toFixed(2)}</td>
-            <td>{fm.futterMittel.mj.toFixed(2)}</td>
-            <td>{fm.futterMittel.xp.toFixed(2)}</td>
-            <td>{fm.futterMittel.stärke.toFixed(2)}</td>
-            <td>{fm.futterMittel.bestStärke.toFixed(2)}</td>
-            <td>{fm.futterMittel.zucker.toFixed(2)}</td>
-            <td>{fm.futterMittel.ndf.toFixed(2)}</td>
-            <td>{fm.futterMittel.adl.toFixed(2)}</td>
-            <td>{fm.futterMittel.rnb.toFixed(2)}</td>
-            <td>{fm.futterMittel.lysin.toFixed(2)}</td>
-            <td>{fm.futterMittel.meth.toFixed(2)}</td>
-            <td>{fm.futterMittel.kosten.toFixed(2)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-
-    <div>
-      <div class="flex justify-center p-12">
-        <table class="table-compact">
-          <tr>
-            <td>Pansenverfügbarer Anteil:</td>
-            <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
-          </tr>
-          <tr>
-            <td>Zucker und Stärke</td>
-            <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
-          </tr>
+        <!--Toggle to choose optimization with Kraftfutter oder without-->
+        <div class="flex justify-center p-2">
+          <p class="pr-2">Grundfutter mit Kraftfutter optimieren</p>
+          <input type="checkbox" class="toggle" bind:checked={nurGrundfutter} />
+          <p class="pl-2">nur mit Grundfutter optimieren</p>
+        </div>
+        
+    
+        <button
+          class="btn btn-accent p-2"
+          on:click={async () => {
+            var a = await listFuttermittelByBetriebArr(betriebId);
+            a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
+            //var a = s.toString();
+    
+            window.channelPython(a, (data) => {
+              window.datas = data;
+              console.log(data);
+    
+            });
+            //prepare and display results
+            
+            //result = DataResultAdapter(data);
+             
+            if(trock){
+              norms = normAdapter(
+                await getSetPointsMinTrockensteher(),
+                await getSetPointsMaxTrockensteher())
+            }else{
+              norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
+            }
+    
+            resultColors = UpdateColors(result, norms);
+            visible = true;
+    
+          }}>OPTIMIZE</button
+        >
+      </div>
+    </div>
+    
+    {#if visible}
+    <div class="flex justify-center lg:flex-row flex-none">
+      <div class="card bg-base-400 shadow-xl p-2 gap-3">
+        <table class="table w-full">
+          <tbody>
+            <tr>
+              <th>Name</th>
+              <th>Trockenmasse</th>
+              <th>Menge</th>
+              <th>TS in %</th>
+              <th>MJ NEL</th>
+              <th>XP</th>
+              <th>Stärke</th>
+              <th>best. Stärke</th>
+              <th>Zucker</th>
+              <th>NDF</th>
+              <th>ADL</th>
+              <th>RNB</th>
+              <th>Lysin</th>
+              <th>Meth.</th>
+              <th>Kosten</th>
+            </tr>
+            <tr>
+              <td />
+              <td>{result.tm.toFixed(2)}</td>
+              <td>{result.menge.toFixed(2)}</td>
+              <td class={resultColors.ts}>{result.ts.toFixed(2)}</td>
+              <td class={resultColors.mj}>{result.mj.toFixed(2)}</td>
+              <td class={resultColors.xp}>{result.xp.toFixed(2)}</td>
+              <td class={resultColors.stärke}>{result.stärke.toFixed(2)}</td>
+              <td class={resultColors.bestStärke}>{result.bestStärke.toFixed(2)}</td>
+              <td class={resultColors.zucker}>{result.zucker.toFixed(2)}</td>
+              <td class={resultColors.ndf}>{result.ndf.toFixed(2)}</td>
+              <td />
+              <td />
+              <td />
+              <td />
+              <td>{result.kosten.toFixed(2)}</td>
+            </tr>
+            {#each futterMittelListe as fm}
+              <tr>
+                <td>{fm.futterMittel.name}</td>
+                <td>tm</td>
+                <td>{fm.menge.toFixed(2)}</td>
+                <td>{fm.futterMittel.ts.toFixed(2)}</td>
+                <td>{fm.futterMittel.mj.toFixed(2)}</td>
+                <td>{fm.futterMittel.xp.toFixed(2)}</td>
+                <td>{fm.futterMittel.stärke.toFixed(2)}</td>
+                <td>{fm.futterMittel.bestStärke.toFixed(2)}</td>
+                <td>{fm.futterMittel.zucker.toFixed(2)}</td>
+                <td>{fm.futterMittel.ndf.toFixed(2)}</td>
+                <td>{fm.futterMittel.adl.toFixed(2)}</td>
+                <td>{fm.futterMittel.rnb.toFixed(2)}</td>
+                <td>{fm.futterMittel.lysin.toFixed(2)}</td>
+                <td>{fm.futterMittel.meth.toFixed(2)}</td>
+                <td>{fm.futterMittel.kosten.toFixed(2)}</td>
+              </tr>
+            {/each}
+          </tbody>
         </table>
+    
         <div>
-          <button
-            class="btn"
-            on:click={() => {
-              let out = CalculateMilkProduction(result);
-
-              if (out) {
-                window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
-              } else {
-                window.alert('Error');
-              }
-            }}>Milchbildung</button
-          >
-          <button
-            class="btn"
-            on:click={() => exportPDF(futterMittelListe, result, resultColors, trock)}
-            >Als PDF exportieren</button
-          >
+          <div class="flex justify-center p-12">
+            <table class="table-compact">
+              <tr>
+                <td>Pansenverfügbarer Anteil:</td>
+                <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td>Zucker und Stärke</td>
+                <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
+              </tr>
+            </table>
+            <div>
+              <button
+                class="btn"
+                on:click={() => {
+                  let out = CalculateMilkProduction(result);
+    
+                  if (out) {
+                    window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+                  } else {
+                    window.alert('Error');
+                  }
+                }}>Milchbildung</button
+              >
+              <button
+                class="btn"
+                on:click={() => exportPDF(futterMittelListe, result, resultColors, trock)}
+                >Als PDF exportieren</button
+              >
+            </div>
+          </div>
         </div>
       </div>
     </div>
+    {/if}
+  
   </div>
 </div>
-{/if}
+
 
 <button
   on:click={() => {
