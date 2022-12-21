@@ -17,6 +17,9 @@
   import type {ResultManOpt, ResultColorsManOpt, NormsManOpt, FutterMittelListe} from '$lib/types/view';
   import { getSetPointsMaxMelkend, getSetPointsMaxTrockensteher, getSetPointsMinMelkend, getSetPointsMinTrockensteher } from '$lib/db/setPoints';
   
+  let weigth = 1;
+  let fat = 1;
+
   let visible = false;
 
   //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
@@ -308,41 +311,59 @@
           </tbody>
         </table>
     
-        <div>
-          <div class="flex justify-center p-12">
+        <div class="flex justify-center p-12">
+          <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
+            Has to be reworked for better UI experience-->
             <table class="table-compact">
               <tr>
-                <td>Pansenverfügbarer Anteil:</td>
-                <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
+                <td>Durchschnittsgewicht Kühe in KG:</td>
+                <td>Fettgehalt der Milch in %:</td>
               </tr>
               <tr>
-                <td>Zucker und Stärke</td>
-                <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
+                <td>
+                  <input
+                    type="number"
+                    class="input input-primary"
+                    step="1"
+                    min="0.0"
+                    bind:value={weigth}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    class="input input-primary"
+                    step="0.1"
+                    min="0.0"
+                    bind:value={fat}
+                  />
+                </td>
               </tr>
             </table>
-            <div>
-              <button
-                class="btn"
-                on:click={() => {
-                  let out = CalculateMilkProduction(result);
+          </div>
+          <div class="flex justify-center p-12">
+            <button
+              class="btn"
+              on:click={() => {
+                let out = CalculateMilkProduction(result, weigth, fat);
     
-                  if (out) {
-                    window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
-                  } else {
-                    window.alert('Error');
-                  }
-                }}>Milchbildung</button
-              >
-              <button
-                class="btn"
-                on:click={() => exportPDF(futterMittelListe, result, resultColors, trock)}
-                >Als PDF exportieren</button
-              >
-            </div>
+                if (out) {
+                  window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+                } else {
+                  window.alert('Error');
+                }
+              }}>Milchbildung</button
+            >
+            <!-- Button for creating PDF file with calculated Results.
+              Opens new browser window with PDF for now. -->
+            <button
+              class="btn"
+              on:click={() => exportPDF(futterMittelListe, result, resultColors, trock)}>
+              Als PDF exportieren
+            </button>
           </div>
         </div>
       </div>
-    </div>
     {/if}
   
   </div>

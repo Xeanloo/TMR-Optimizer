@@ -19,9 +19,9 @@
   import { betriebsID } from '$lib/stores';
   import { get } from 'svelte/store';
 
-  import{FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions"
-  import{successColor, warningColor, errorColor} from "$lib/displayFunctions"
 
+  import{FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions";
+  import{successColor, warningColor, errorColor} from "$lib/displayFunctions";
 
   //saves id of current betrieb
   let id: number;
@@ -73,6 +73,10 @@
 
   //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
   let futterMittelListe: FutterMittelListe = [];
+
+  //vars for calculation of Milkproduction
+  let weigth = 1;
+  let fat = 1;
 
   //updates all dynamic values based on elements in futterMittleListe and current input
   //returns ResultManOpt
@@ -192,6 +196,7 @@
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
     <!-- This button and the toggle down below is redundant. One has to be set deprecated after Team-Meeting -->
+    <!-- deprecated
     <button
       class="btn"
       on:click={() => {
@@ -206,7 +211,7 @@
         resultColors = UpdateColors(result, norms);
       }}>{buttonLabel}</button
     >
-
+    -->
     <!-- Toggle to choose between optimization for Milchkühe or Trockensteher -->
     <div class="flex justify-center p-2">
       <p class="pr-2">Milchkühe</p>
@@ -247,6 +252,7 @@
           <th>Kosten</th>
         </tr>
         <tr>
+          <!--create first row with results-->
           <td />
           <td>{result.tm.toFixed(2)}</td>
           <td>{result.menge.toFixed(2)}</td>
@@ -263,9 +269,11 @@
           <td />
           <td>{result.kosten.toFixed(2)}</td>
         </tr>
+        <!--for each futtermittel create a row with all relevant data-->
         {#each futterMittelListe as fm, i}
           <tr>
             <td>{fm.futterMittel.name}</td>
+            <!--create input field for futtermittel-->
             <td>
               <input
                 type="number"
@@ -294,46 +302,80 @@
             <td>{fm.futterMittel.kosten.toFixed(2)}</td>
           </tr>
         {/each}
+        <!--end of if-->
       </tbody>
     </table>
     <!-- End of Result-Table -->
 
     <div>
+      <!-- table to display results with no or multiple relevant colums-->
       <div class="flex justify-center p-12">
         <table class="table-compact">
           <tr>
             <td>Pansenverfügbarer Anteil:</td>
             <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
+            <td></td>
           </tr>
+          <tr/>
           <tr>
             <td>Zucker und Stärke</td>
             <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
+            <td>
+              
+            </td>
           </tr>
         </table>
-        <div>
-          <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
-            Has to be reworked for better UI experience-->
-          <button
-            class="btn"
-            on:click={() => {
-              let out = CalculateMilkProduction(result);
+      </div>
+      <div class="flex justify-center p-12">
+      <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
+        Has to be reworked for better UI experience-->
+        <table class="table-compact">
+          <tr>
+            <td>Durchschnittsgewicht Kühe in KG:</td>
+            <td>Fettgehalt der Milch in %:</td>
+          </tr>
+          <tr>
+            <td>
+              <input
+                type="number"
+                class="input input-primary"
+                step="1"
+                min="0.0"
+                bind:value={weigth}
+              />
+            </td>
+            <td>
+              <input
+                type="number"
+                class="input input-primary"
+                step="0.1"
+                min="0.0"
+                bind:value={fat}
+              />
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="flex justify-center p-12">
+        <button
+          class="btn"
+          on:click={() => {
+            let out = CalculateMilkProduction(result, weigth, fat);
 
-              if (out) {
-                window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
-              } else {
-                window.alert('Error');
-              }
-            }}>Milchbildung</button
-          >
-
-          <!-- Button for creating PDF file with calculated Results.
-            Opens new browser window with PDF for now. -->
-          <button
-            class="btn"
-            on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}
-            >Als PDF exportieren</button
-          >
-        </div>
+            if (out) {
+              window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+            } else {
+              window.alert('Error');
+            }
+          }}>Milchbildung</button
+        >
+        <!-- Button for creating PDF file with calculated Results.
+          Opens new browser window with PDF for now. -->
+        <button
+          class="btn"
+          on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}>
+          Als PDF exportieren
+        </button>
       </div>
     </div>
   </div>
