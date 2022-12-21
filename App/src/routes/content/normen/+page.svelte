@@ -239,7 +239,7 @@
           <input
             type="number"
             id="peNDF"
-            placeholder="peNDF
+            placeholder="peNDF"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent"
             bind:value={peNDF}
           />
