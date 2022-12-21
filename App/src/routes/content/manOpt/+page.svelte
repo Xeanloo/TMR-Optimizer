@@ -191,6 +191,7 @@
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
+    <!-- This button and the toggle down below is redundant. One has to be set deprecated after Team-Meeting -->
     <button
       class="btn"
       on:click={() => {
@@ -205,6 +206,26 @@
         resultColors = UpdateColors(result, norms);
       }}>{buttonLabel}</button
     >
+
+    <!-- Toggle to choose between optimization for Milchkühe or Trockensteher -->
+    <div class="flex justify-center p-2">
+      <p class="pr-2">Milchkühe</p>
+      <input
+        type="checkbox" 
+        class="toggle" 
+        bind:checked={trockensteher}
+        on:click={() => {
+        if (!trockensteher) {
+          norms = normsTrokensteher;
+        } else {
+          norms = normsMilchkühe;
+        }
+        trockensteher = !trockensteher;
+        resultColors = UpdateColors(result, norms);
+      }}/>
+      <p class="pl-2">Trockensteher</p>
+    </div>
+
     <table class="table w-full">
       <tbody>
         <tr>
