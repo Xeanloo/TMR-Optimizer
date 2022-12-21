@@ -170,7 +170,7 @@
         </div>
     
         <div class="flex justify-center p-2">
-          <label class="label pr-4" for="grundfuttSumme"> Menge Grundfutter </label>
+          <label class="label pr-4" for="grundfuttSumme"> Menge Grundfutter in kg </label>
         <input
           type="number"
           id="grundfuttSumme"
@@ -181,7 +181,7 @@
         </div>
         
         <div class="flex justify-center p-2">
-          <label class="label pr-4" for="kraftfuttSumme"> Menge Kraftfutter </label>
+          <label class="label pr-4" for="kraftfuttSumme"> Menge Kraftfutter in kg </label>
         <input
           type="number"
           id="kraftfuttSumme"
