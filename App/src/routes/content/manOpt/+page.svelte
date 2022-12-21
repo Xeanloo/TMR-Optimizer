@@ -226,6 +226,7 @@
       <p class="pl-2">Trockensteher</p>
     </div>
 
+    <!-- Table with results --> 
     <table class="table w-full">
       <tbody>
         <tr>
@@ -295,6 +296,7 @@
         {/each}
       </tbody>
     </table>
+    <!-- End of Result-Table -->
 
     <div>
       <div class="flex justify-center p-12">
@@ -309,6 +311,8 @@
           </tr>
         </table>
         <div>
+          <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
+            Has to be reworked for better UI experience-->
           <button
             class="btn"
             on:click={() => {
@@ -321,6 +325,9 @@
               }
             }}>Milchbildung</button
           >
+
+          <!-- Button for creating PDF file with calculated Results.
+            Opens new browser window with PDF for now. -->
           <button
             class="btn"
             on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}

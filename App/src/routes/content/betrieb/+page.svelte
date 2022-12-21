@@ -112,6 +112,7 @@
         </div>
       </div>
 
+      <!-- Button to save changes to db -->
       <div class="flex justify-center ml-12 mr-12">
         <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
           <button
@@ -129,6 +130,8 @@
           >
             Speichern</button
           >
+
+          <!-- Button to delete Betrieb from db. Deletes also all Futtermittel with this betriebId from db. -->
           <button
             class="btn bg-red-600 m-6"
             on:click={async () => {
@@ -141,6 +144,7 @@
     </div>
   </div>
 
+  <!-- Debug -->
   <button
     class="btn btn-primary"
     on:click={async () => {

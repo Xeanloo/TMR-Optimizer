@@ -221,7 +221,7 @@
 <div class="flex justify-center mt-12 mb-12 ">
   <div class="card w-5/6 bg-base-100 shadow-xl">
     <div class="flex justify-center">
-      <!-- Dropdown to select Futtermittel-->
+      <!-- Dropdown to select saved Futtermittel for chosen betrieb or create new Futtermittel-->
       <select
         class="p-2 rounded-lg"
         name="Futtermittel"
@@ -250,6 +250,7 @@
       </div>
     </div>
 
+    <!--------------input fields for creating new or changing values of chosen Futtermittel --------------->
     <div class="flex justify-center lg:flex-row">
       <div class="card bg-base-400 shadow-xl p-2">
         <div
@@ -368,14 +369,17 @@
       </div>
     </div>
 
+    
     <div class="flex justify-center ml-12 mr-12">
       <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
+        <!-- Button to save changes of Futtermittel-->
         <button
           class="btn bg-green-600 m-6"
           on:click={async () => {
             await saveFood();
           }}>Speichern</button
         >
+        <!-- Button to delete Futtermittel from db-->
         <button
           class="btn bg-red-600 m-6"
           on:click={async () => {
@@ -388,6 +392,7 @@
     </div>
   </div>
 </div>
+<!-- Debug -->
 <button on:click={async () => listFuttermittelByBetrieb(betriebId)} class="btn-secondary p-2"
   >List all Betriebe in Console</button
 >
