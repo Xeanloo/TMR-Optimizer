@@ -216,7 +216,7 @@
         
     
         <button
-          class="btn btn-accent p-2"
+          class="btn p-2"
           on:click={async () => {
             var a = await listFuttermittelByBetriebArr(betriebId);
             a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
