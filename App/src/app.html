@@ -9,10 +9,22 @@
       const { exec } = require('child_process');
 
       window.channelPython = function (data, callback) {
-        console.log(data);
-        const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}`;
+        
+        //get path to current directory
+        let path = __dirname
+        //remove unnessacary tail
+        path = path.split("\\TMR-Optimizer-1\\App\\")[0];
+        //replace all '/' with '\'
+        path = path.replaceAll('\\', '/');
+        //add correct tail
+        path += '/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}';
 
-        exec(photo_cmd, (error, stdout, stderr) => {
+        console.log(data);
+        
+        //hardcoded path --deprecated--
+        //const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}`;
+
+        exec(path, (error, stdout, stderr) => {
           if (error) {
             console.error('error: ' + error);
             return;
