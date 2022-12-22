@@ -221,30 +221,30 @@
         <button
           class="btn p-2"
           on:click={async () => {
+            //load norms from DN
+            if(trock){
+                norms = normAdapter(
+                  await getSetPointsMinTrockensteher(),
+                  await getSetPointsMaxTrockensteher())
+              }else{
+                norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
+              }
             var a = await listFuttermittelByBetriebArr(betriebId);
             a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
             //var a = s.toString();
     
             window.channelPython(a, (data) => {
               window.datas = data;
+              
+              console.log("returning: ")
               console.log(data);
     
-            });
-            //prepare and display results
+              //prepare and display results
             
-            //result = DataResultAdapter(data);
-             
-            if(trock){
-              norms = normAdapter(
-                await getSetPointsMinTrockensteher(),
-                await getSetPointsMaxTrockensteher())
-            }else{
-              norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
-            }
-    
-            resultColors = UpdateColors(result, norms);
-            visible = true;
-    
+              //result = DataResultAdapter(data);      
+              resultColors = UpdateColors(result, norms);
+              visible = true;
+            });
           }}>OPTIMIZE</button
         >
       </div>
