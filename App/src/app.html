@@ -10,7 +10,17 @@
 
       window.channelPython = function (data, callback) {
         console.log(data);
-        const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}`;
+        //write a file in txt.
+        fs.writeFile('./test.txt', data, (err) => {
+          if (err) {
+            console.log(err);
+            return;
+          }
+          console.log(' write finish');
+        });
+
+        //const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/test2.py --data ${data}`;
+        const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/饲料算法.py --data /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/test.txt`;
 
         exec(photo_cmd, (error, stdout, stderr) => {
           if (error) {
@@ -22,6 +32,51 @@
           // console.log(stderr);
         });
       };
+
+      const fs = require('fs');
+      fs.stat('./package.json', (err, data) => {
+        if (err) {
+          console.log(err);
+          return;
+        }
+        console.log(`is file: ${data.isFile()}`);
+        console.log(`is directory: ${data.isDirectory()}`);
+      });
+
+      //const fs = require('fs');
+      fs.mkdir('./testDir', (err) => {
+        if (err) {
+          console.log(err);
+          return;
+        }
+        console.log('Dirc finish');
+      });
+
+      //const fs = require('fs');
+      //fs.writeFile('./test.txt', data, (err) => {
+      //if (err) {
+      //console.log(err);
+      //return;
+      //}
+      //console.log(' write finish');
+      //});
+
+      //append a file in txt
+      fs.appendFile('./test.txt', 'hallooo', (err) => {
+        if (err) {
+          console.log(err);
+          return;
+        }
+        console.log(' append finish');
+      });
+
+      fs.readFile('./test.txt', (err, data) => {
+        if (err) {
+          console.log(err);
+          return;
+        }
+        console.log(data.toString());
+      });
     </script>
   </head>
   <body>
