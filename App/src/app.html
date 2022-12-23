@@ -17,10 +17,10 @@
         //replace all '/' with '\'
         path = path.replaceAll('\\', '/');
         //add correct tail
-        path += '/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}';
+        path = path + '/TMR-Optimizer-1/App/src/Algorithms.py --data ${data} ' + path + '/TMR-Optimizer-1/App/test.txt';
 
+        console.log(path);
         console.log(data);
-<<<<<<< HEAD
         //write a file in txt.
         fs.writeFile('./test.txt', data, (err) => {
           if (err) {
@@ -32,11 +32,6 @@
 
         //const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/test2.py --data ${data}`;
         const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/饲料算法.py --data /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/test.txt`;
-=======
-        
-        //hardcoded path --deprecated--
-        //const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/Algorithms.py --data ${data}`;
->>>>>>> 8034a80ab58ff54f90d0e4346c298a8bfbed8b1f
 
         exec(path, (error, stdout, stderr) => {
           if (error) {
