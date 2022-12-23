@@ -320,6 +320,16 @@
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={staerke}
           />
+          <!-------------------------- label for input staerke -------------------------->
+          <!-------------------------- quick fix please review -------------------------->
+          <label class="label" for="best Staerke"> best. Stärke </label>
+          <input
+            type="number"
+            id="staerke"
+            placeholder="in g pro kg TS"
+            class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+            bind:value={bestStaerke}
+          />
           <!-------------------------- label for input zucker -------------------------->
           <label class="label" for="zucker"> Zucker </label>
           <input
