@@ -20,6 +20,14 @@ export const getSetPointsMinTrockensteher = async (): Promise<ISetPoint> => {
   return res;
 };
 
+export const getSetPointById = async (id: number): Promise<ISetPoint> => {
+  const res = await db.setPoints.get(id);
+  if (!res) {
+    throw new Error(`setPoints setpoints not stored.`);
+  }
+  return res;
+};
+
 //returns the setPoints with id == 2 where the setpoints for maximum Trockensteher are stored Für alle 4 SetPoints
 export const getSetPointsMaxTrockensteher = async (): Promise<ISetPoint> => {
   const res = await db.setPoints.get(2);
@@ -57,6 +65,13 @@ export const updateSetPoint = async (sp: ISetPoint): Promise<ISetPoint> => {
   }
   await db.setPoints.update(sp.id, sp);
   return sp;
+};
+
+//Lists all setpoints in the database
+export const listSetPoints = async (): Promise<ISetPoint[]> => {
+  const res = await db.setPoints.toArray();
+  //const itemCount = await db.futtermittel.count();
+  return res;
 };
 
 //adds Setpoint if not already in the database

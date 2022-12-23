@@ -15,18 +15,16 @@
     getSetPointsMinMelkend,
     getSetPointsMinTrockensteher
   } from '$lib/db/setPoints';
-  import type { IFuttermittel, ISetPoint } from '$lib/types/db';
   import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
   import { betriebsID } from '$lib/stores';
   import { get } from 'svelte/store';
 
+
+  import{FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions";
+  import{successColor, warningColor, errorColor} from "$lib/displayFunctions";
+
   //saves id of current betrieb
   let id: number;
-
-  //define additional colors
-  const successColor = 'bg-success text-success-content';
-  const warningColor = 'bg-warning text-warning-content';
-  const errorColor = 'bg-error text-error-content';
 
   //Variables needed to switch button text and load correct norms
   let trockensteher = true;
@@ -76,56 +74,9 @@
   //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
   let futterMittelListe: FutterMittelListe = [];
 
-  //updates cellcolors based on current values in result and norms
-  //returns ResultColorsManOpt
-  function UpdateColors(): ResultColorsManOpt {
-    let resCol: ResultColorsManOpt = {
-      tm: errorColor,
-      menge: errorColor,
-      ts: errorColor,
-      mj: errorColor,
-      xp: errorColor,
-      stärke: errorColor,
-      bestStärke: errorColor,
-      zucker: errorColor,
-      ndf: errorColor,
-      kosten: errorColor,
-      pansen: errorColor,
-      zuckerStärke: errorColor
-    };
-
-    let key;
-
-    let resColKey: keyof typeof resCol;
-    let resultKey: keyof typeof result;
-    let normsMinKey: keyof typeof norms;
-    let normsMaxKey: keyof typeof norms;
-
-    //iterate over all keys in resCol, keys without proper values in norms are ignored
-    for (key in resCol) {
-      //turn key from string to actual key type for each object
-      resColKey = key as keyof typeof resCol;
-      resultKey = key as keyof typeof result;
-      normsMinKey = (key + 'Min') as keyof typeof norms;
-      normsMaxKey = (key + 'Max') as keyof typeof norms;
-
-      //check if result is outside of the 5% grace region
-      if (
-        result[resultKey] < norms[normsMinKey] * 0.95 ||
-        result[resultKey] > norms[normsMaxKey] * 1.05
-      ) {
-        resCol[resColKey] = errorColor;
-        //check if result is inside of the 5% grace region but outside of the norm values
-      } else if (result[resultKey] < norms[normsMinKey] || result[resultKey] > norms[normsMaxKey]) {
-        resCol[resColKey] = warningColor;
-
-        //result is inside norm values
-      } else {
-        resCol[resColKey] = successColor;
-      }
-    }
-    return resCol;
-  }
+  //vars for calculation of Milkproduction
+  let weigth = 1;
+  let fat = 1;
 
   //updates all dynamic values based on elements in futterMittleListe and current input
   //returns ResultManOpt
@@ -203,50 +154,6 @@
     return res;
   }
 
-  function normAdapter(min: ISetPoint, max: ISetPoint) {
-    const norm: NormsManOpt = {
-      tsMin: min.tsGehalt,
-      tsMax: max.tsGehalt,
-      mjMin: min.energiedichteMJ,
-      mjMax: max.energiedichteMJ,
-      xpMin: min.xPEiweiß,
-      xpMax: max.xPEiweiß,
-      stärkeMin: min.staerke,
-      stärkeMax: max.staerke,
-      bestStärkeMin: min.bestStaerke,
-      bestStärkeMax: max.bestStaerke,
-      zuckerMin: min.zucker,
-      zuckerMax: max.zucker,
-      ndfMin: min.peNDF,
-      ndfMax: max.peNDF,
-      pansenMin: min.pansenverfügbarerAnteilDerStaerke,
-      pansenMax: max.pansenverfügbarerAnteilDerStaerke,
-      zuckerStärkeMin: min.zuckerUndStaerke,
-      zuckerStärkeMax: max.zuckerUndStaerke
-    };
-    return norm;
-  }
-
-  function futtermittelAdapter(fm: IFuttermittel) {
-    const newFutter: FuttermittelManOpt = {
-      name: fm.name,
-      istGrundfutter: !fm.istKraftFutter,
-      ts: fm.tsInProzent,
-      mj: fm.mjNEL,
-      xp: fm.xp,
-      stärke: fm.staerke,
-      bestStärke: fm.bestStaerke,
-      zucker: fm.zucker,
-      ndf: fm.ndf,
-      adl: fm.adl,
-      rnb: fm.rnb,
-      lysin: fm.lysin,
-      meth: fm.meth,
-      kosten: fm.euroProKG
-    };
-    return newFutter;
-  }
-
   //get relevant data from db and calcualtes first results
   onMount(async () => {
     //get norms from database
@@ -271,7 +178,7 @@
     for (let i = 0; i < fml.length; i++) {
       if (fml[i].checked == true) {
         futterMittelListe.push({
-          futterMittel: futtermittelAdapter(fml[i]),
+          futterMittel: FuttermittelAdapter(fml[i]),
           tm: 0,
           menge: 0
         });
@@ -282,12 +189,14 @@
 
     //update displayed results and colors
     result = CalculateValues();
-    resultColors = UpdateColors();
+    resultColors = UpdateColors(result, norms);
   });
 </script>
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
+    <!-- This button and the toggle down below is redundant. One has to be set deprecated after Team-Meeting -->
+    <!-- deprecated
     <button
       class="btn"
       on:click={() => {
@@ -299,9 +208,30 @@
           norms = normsMilchkühe;
         }
         trockensteher = !trockensteher;
-        resultColors = UpdateColors();
+        resultColors = UpdateColors(result, norms);
       }}>{buttonLabel}</button
     >
+    -->
+    <!-- Toggle to choose between optimization for Milchkühe or Trockensteher -->
+    <div class="flex justify-center p-2">
+      <p class="pr-2">Milchkühe</p>
+      <input
+        type="checkbox" 
+        class="toggle" 
+        bind:checked={trockensteher}
+        on:click={() => {
+        if (!trockensteher) {
+          norms = normsTrokensteher;
+        } else {
+          norms = normsMilchkühe;
+        }
+        trockensteher = !trockensteher;
+        resultColors = UpdateColors(result, norms);
+      }}/>
+      <p class="pl-2">Trockensteher</p>
+    </div>
+
+    <!-- Table with results --> 
     <table class="table w-full">
       <tbody>
         <tr>
@@ -322,6 +252,7 @@
           <th>Kosten</th>
         </tr>
         <tr>
+          <!--create first row with results-->
           <td />
           <td>{result.tm.toFixed(2)}</td>
           <td>{result.menge.toFixed(2)}</td>
@@ -338,9 +269,11 @@
           <td />
           <td>{result.kosten.toFixed(2)}</td>
         </tr>
+        <!--for each futtermittel create a row with all relevant data-->
         {#each futterMittelListe as fm, i}
           <tr>
             <td>{fm.futterMittel.name}</td>
+            <!--create input field for futtermittel-->
             <td>
               <input
                 type="number"
@@ -350,7 +283,7 @@
                 bind:value={fm.tm}
                 on:change={() => {
                   result = CalculateValues();
-                  resultColors = UpdateColors();
+                  resultColors = UpdateColors(result, norms);
                 }}
               />
             </td>
@@ -369,40 +302,80 @@
             <td>{fm.futterMittel.kosten.toFixed(2)}</td>
           </tr>
         {/each}
+        <!--end of if-->
       </tbody>
     </table>
+    <!-- End of Result-Table -->
 
     <div>
+      <!-- table to display results with no or multiple relevant colums-->
       <div class="flex justify-center p-12">
         <table class="table-compact">
           <tr>
             <td>Pansenverfügbarer Anteil:</td>
             <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
+            <td></td>
           </tr>
+          <tr/>
           <tr>
             <td>Zucker und Stärke</td>
             <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
+            <td>
+              
+            </td>
           </tr>
         </table>
-        <div>
-          <button
-            class="btn"
-            on:click={() => {
-              let out = CalculateMilkProduction(result);
+      </div>
+      <div class="flex justify-center p-12">
+      <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
+        Has to be reworked for better UI experience-->
+        <table class="table-compact">
+          <tr>
+            <td>Durchschnittsgewicht Kühe in KG:</td>
+            <td>Fettgehalt der Milch in %:</td>
+          </tr>
+          <tr>
+            <td>
+              <input
+                type="number"
+                class="input input-primary"
+                step="1"
+                min="0.0"
+                bind:value={weigth}
+              />
+            </td>
+            <td>
+              <input
+                type="number"
+                class="input input-primary"
+                step="0.1"
+                min="0.0"
+                bind:value={fat}
+              />
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="flex justify-center p-12">
+        <button
+          class="btn"
+          on:click={() => {
+            let out = CalculateMilkProduction(result, weigth, fat);
 
-              if (out) {
-                window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
-              } else {
-                window.alert('Error');
-              }
-            }}>Milchbildung</button
-          >
-          <button
-            class="btn"
-            on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}
-            >Als PDF exportieren</button
-          >
-        </div>
+            if (out) {
+              window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+            } else {
+              window.alert('Error');
+            }
+          }}>Milchbildung</button
+        >
+        <!-- Button for creating PDF file with calculated Results.
+          Opens new browser window with PDF for now. -->
+        <button
+          class="btn"
+          on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}>
+          Als PDF exportieren
+        </button>
       </div>
     </div>
   </div>

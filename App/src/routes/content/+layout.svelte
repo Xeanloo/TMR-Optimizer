@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { pageId, betriebsIDQueryParam, betriebsID } from '$lib/stores';
-  import type { Page } from '$lib/types/view';
-  import InputLabel from '$lib/components/inputLabel.svelte';
+  import { pageId, betriebsIDQueryParam, betriebsID } from '../../lib/stores';
+  import type { Page } from '../../lib/types/view';
+  import InputLabel from '../../lib/components/inputLabel.svelte';
   import { page } from '$app/stores';
-  import type { IBetrieb } from '$lib/types/db';
-  import { getBetriebByID } from '$lib/db/farmers';
-  import { backLink } from '$lib/stores';
+  import type { IBetrieb } from '../../lib/types/db';
+  import { getBetriebByID } from '../../lib/db/farmers';
+  import { backLink } from '../../lib/stores';
   import { onMount } from 'svelte';
 
   // set betriebsID from query param
@@ -42,14 +42,14 @@
     pageId: Page;
   }[] = [
     {
-      name: 'Futtermittel',
-      href: '/content/futtermittel',
-      pageId: 'futtermittel'
-    },
-    {
       name: 'Betrieb',
       href: '/content/betrieb',
       pageId: 'betrieb'
+    },
+    {
+      name: 'Futtermittel',
+      href: '/content/futtermittel',
+      pageId: 'futtermittel'
     },
     {
       name: 'Normen',
