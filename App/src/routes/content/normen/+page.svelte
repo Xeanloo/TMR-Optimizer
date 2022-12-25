@@ -5,25 +5,25 @@
     getSetPointsMinMelkend,
     getSetPointsMaxMelkend,
     updateSetPoint,
-    getElementById,
     listSetPoints,
-  } from '$lib/db/setPoints';
-  import type { ISetPoint,} from '$lib/types/db';
-  import { backLink } from '$lib/stores';
+    getSetPointById
+  } from '../../../lib/db/setPoints';
+  import type { ISetPoint,} from '../../../lib/types/db';
+  import { backLink } from '../../../lib/stores';
   import { onMount } from 'svelte';
-  import db from '$lib/db';
+  import db from '../../../lib/db';
   import { page } from '$app/stores';
-  import Paginate from '$lib/components/layout/paginate.svelte';
+  import Paginate from '../../../lib/components/layout/paginate.svelte';
 
-  import InputLabel from '$lib/components/inputLabel.svelte';
-  import { pageId, betriebsID } from '$lib/stores';
+  import InputLabel from '../../../lib/components/inputLabel.svelte';
+  import { pageId, betriebsID } from '../../../lib/stores';
   import { get } from 'svelte/store';
 
   //let betriebId: number;
   const pageSize = 1;
 
   // Variables for displaying tasks in a paginited way
-  let setPoints: ISetPoint[] = [];
+  let setPoint: ISetPoint[] = [];
   let currentSetPoint: ISetPoint | null = null;
   let currentPage = 1;
   let totalPages = 1;
@@ -32,10 +32,10 @@
  // let betrieb: IBetrieb | null = null;
 
   //vars to save input
-  let setPointBezeichnung = '';
-  let setPointId = -1;
+  let bezeichnung = '';
+  let id = -1;
   let tsGehalt = 0;
-  let energieDichte = 0;
+  let energieDichteMJ = 0;
   let peNDF = 0;
   let xPEiweiß = 0;
   let zucker = 0;
@@ -59,9 +59,7 @@
   //copy paste template
   onMount(async () => {
     backLink.set('/');
-    //betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
-    setPoints = await listSetPoints();
-    //await gotoPage(1);
+    setPoint = await listSetPoints();
   });
 
   function setCurrentSetPoint(iSetPoint: ISetPoint) {
@@ -71,7 +69,7 @@
   //Was?
   //get value of selected option in dropdown menu. returns id of selected setPoint
   async function getSelectValue() {
-    var selectedValue: number = +(document.getElementById('FuttMitDropdown') as HTMLInputElement)
+    var selectedValue: number = +(document.getElementById('SetPointDropdown') as HTMLInputElement)
       .value;
     console.log('selectedValue: ' + selectedValue);
     return selectedValue;
@@ -83,14 +81,14 @@
     var selectedsetPoint = await getSetPointById(id);
     console.log('selectedsetPoint: ' + selectedsetPoint);
     if (selectedsetPoint.id !== undefined) {
-      setPointId = selectedsetPoint.id;
+      id = selectedsetPoint.id;
     }
-    setPointBezeichnung = selectedsetPoint.bezeichnung;
-    ts = selectedsetPoint.tsGehalt;
-    energieDichte = selectedsetPoint.energieDichteMJ;
+    bezeichnung = selectedsetPoint.bezeichnung;
+    tsGehalt = selectedsetPoint.tsGehalt;
+    energieDichteMJ = selectedsetPoint.energiedichteMJ;
     peNDF = selectedsetPoint.peNDF;
     xPEiweiß = selectedsetPoint.xPEiweiß;
-    zucker = selectedsetPoint.staerkezucker;
+    zucker = selectedsetPoint.zucker;
     staerke = selectedsetPoint.staerke;
     bestStaerke = selectedsetPoint.bestStaerke;
     zuckerUndStaerke = selectedsetPoint.zuckerUndStaerke;
@@ -101,9 +99,9 @@
   async function savesetPoint() {
     let setPoint: ISetPoint = {
       id: id,
-      name: bezeichnung,
+      bezeichnung: bezeichnung,
       tsGehalt: tsGehalt,
-      energieDichteMJ: energieDichteMJ,
+      energiedichteMJ: energieDichteMJ,
       peNDF: peNDF,
       xPEiweiß: xPEiweiß,
       zucker: zucker,
@@ -112,12 +110,12 @@
       zuckerUndStaerke: zuckerUndStaerke,
       pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
     };
-    if (setPointId !== -1) {
+    if (setPoint.id !== -1) {
       let setPoint: ISetPoint = {
       id: id,
-      name: bezeichnung,
+      bezeichnung: bezeichnung,
       tsGehalt: tsGehalt,
-      energieDichteMJ: energieDichteMJ,
+      energiedichteMJ: energieDichteMJ,
       peNDF: peNDF,
       xPEiweiß: xPEiweiß,
       zucker: zucker,
@@ -127,24 +125,10 @@
       pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
       };
       await updateSetPoint(setPoint);
-    } else {
-      let setPoint: ISetpoint = {
-        id: id,
-        name: bezeichnung,
-        tsGehalt: tsGehalt,
-        energieDichteMJ: energieDichteMJ,
-        peNDF: peNDF,
-        xPEiweiß: xPEiweiß,
-        zucker: zucker,
-        staerke: staerke,
-        bestStaerke: bestStaerke,
-        zuckerUndStaerke: zuckerUndStaerke,
-        pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
-      };
-      await addSetPoint(setPoint);
+    }
       window.location.reload();
     }
-  }
+
 
   //Set values of input fields to default values if new setPoint is created
   async function selectFunction() {
@@ -154,7 +138,7 @@
       let setPointBezeichnung = '';
     	let setPointId = -1;
       let tsGehalt = 0;
-      let energieDichte = 0;
+      let energieDichteMJ = 0;
       let peNDF = 0;
       let xPEiweiß = 0;
       let zucker = 0;
@@ -176,28 +160,19 @@
       <select
         class="p-2 rounded-lg"
         name="SetPoint"
-        id="SetPointDropDown"
+        id="SetPointDropdown"
         on:change={async () => {
           await selectFunction();
         }}
       >
-        {#each setPoint as setPnT}
-          <option value={setPnT.id}>
-            {setPnT.name}
+        {#each setPoint as setPnt}
+          <option value={setPnt.id}>
+            {setPnt.bezeichnung}
           </option>
         {/each}
-        <option value="-999">Neue Futtermittel</option>
+        <option value="-999">Normen</option>
       </select>
       <div class="dropdown dropdown-hover">
-        <!--------- OLD DROP DOWN MENU ------------>
-        <!-------
-        <label class="btn m-1">Futtermittel</label>
-        <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
-          <li>Option 1</li>
-          <li>Option 2</li>
-          <li>Option 3</li>
-        </ul>
-        --------->
       </div>
     </div>
 
@@ -207,13 +182,13 @@
           class="grid grid-cols-2 gap-4 flex-grow m-4 p-3 bg-base-100 rounded-lg place-items-center"
         >
           <!-------------------------- label for input name -------------------------->
-          <label class="label" for="setPnTName"> SetPointName </label>
+          <label class="label" for="setPointName"> SetPointName </label>
           <input
             type="text"
-            id="setPnTName"
+            id="setPointName"
             placeholder="Name"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={setPnTName}
+            bind:value={bezeichnung}
           />
 
           <!-------------------------- label for input ts -------------------------->
@@ -226,25 +201,25 @@
             bind:value={tsGehalt}
           />
           <!-------------------------- label for input EnergiedichteMJ -------------------------->
-          <label class="label" for="energiedichteMJ"> energieDichteMJ </label>
+          <label class="label" for="energiedichteMJ"> EnergieDichteMJ </label>
           <input
             type="number"
             id="energiedichteMJ"
             placeholder="in MJ pro kg TS"
-            class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+            class = "input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={energieDichteMJ}
           />
-          <!-------------------------- label for input XP -------------------------->
+          <!-------------------------- label for input peNDF -------------------------->
           <label class="label" for="peNDF"> PENDF </label>
           <input
             type="number"
             id="peNDF"
             placeholder="peNDF"
-            class="input w-full max-w-xs border-zinc-900 hover:border-transparent"
+            class ="input w-full max-w-xs border-zinc-900 hover:border-transparent "
             bind:value={peNDF}
           />
-          <!-------------------------- label for input yPEiweiß -------------------------->
-          <label class="label" for="xPEiweiß"> xPEiweiß </label>
+          <!-------------------------- label for input xPEiweiß -------------------------->
+          <label class="label" for="xPEiweiß"> XPEiweiß </label>
           <input
             type="number"
             id="xPEiweiß"
@@ -300,19 +275,15 @@
         </div>
       </div>
     </div>
-
     <div class="flex justify-center ml-12 mr-12">
       <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
         <button
           class="btn bg-green-600 m-6"
           on:click={async () => {
-            await savesetPoint();
+            //await updateSetPoint();
           }}>Speichern</button
         >
       </div>
     </div>
   </div>
 </div>
-<button on:click={async () => listFuttermittelByBetrieb(betriebId)} class="btn-secondary p-2"
-  >List all Betriebe in Console</button
->
