@@ -60,10 +60,10 @@ export const updateSetPoint = async (sp: ISetPoint): Promise<ISetPoint> => {
   if (!sp.id) {
     throw new Error('You cannot update a Setpoint without its id');
   }
-  if (!(sp.id < 4)) {
+  if (!(sp.id <= 4)) {
     throw new Error('id is not a setpoint');
   }
-  await db.setPoints.update(sp.id, sp);
+  await db.setPoints.put(sp);
   return sp;
 };
 

@@ -32,17 +32,17 @@
  // let betrieb: IBetrieb | null = null;
 
   //vars to save input
-  let bezeichnung = '';
-  let id = -1;
-  let tsGehalt = 0;
-  let energieDichteMJ = 0;
-  let peNDF = 0;
-  let xPEiweiß = 0;
-  let zucker = 0;
-  let staerke = 0;
-  let bestStaerke = 0;
-  let zuckerUndStaerke = 0;
-  let pansenverfügbarerAnteilDerStaerke = 0;
+  let sbezeichnung = '';
+  let sid = -1;
+  let stsGehalt = 0;
+  let senergieDichteMJ = 0;
+  let speNDF = 0;
+  let sxPEiweiß = 0;
+  let szucker = 0;
+  let sstaerke = 0;
+  let sbestStaerke = 0;
+  let szuckerUndStaerke = 0;
+  let spansenverfügbarerAnteilDerStaerke = 0;
 
   let selectedValue = '';
 
@@ -72,6 +72,7 @@
     var selectedValue: number = +(document.getElementById('SetPointDropdown') as HTMLInputElement)
       .value;
     console.log('selectedValue: ' + selectedValue);
+    setCurrentSetPoint(await getSetPointById(selectedValue));
     return selectedValue;
   }
 
@@ -81,53 +82,38 @@
     var selectedsetPoint = await getSetPointById(id);
     console.log('selectedsetPoint: ' + selectedsetPoint);
     if (selectedsetPoint.id !== undefined) {
-      id = selectedsetPoint.id;
+      sid = selectedsetPoint.id;
     }
-    bezeichnung = selectedsetPoint.bezeichnung;
-    tsGehalt = selectedsetPoint.tsGehalt;
-    energieDichteMJ = selectedsetPoint.energiedichteMJ;
-    peNDF = selectedsetPoint.peNDF;
-    xPEiweiß = selectedsetPoint.xPEiweiß;
-    zucker = selectedsetPoint.zucker;
-    staerke = selectedsetPoint.staerke;
-    bestStaerke = selectedsetPoint.bestStaerke;
-    zuckerUndStaerke = selectedsetPoint.zuckerUndStaerke;
-    pansenverfügbarerAnteilDerStaerke = selectedsetPoint.pansenverfügbarerAnteilDerStaerke;
+    sbezeichnung = selectedsetPoint.bezeichnung;
+    stsGehalt = selectedsetPoint.tsGehalt;
+    senergieDichteMJ = selectedsetPoint.energiedichteMJ;
+    speNDF = selectedsetPoint.peNDF;
+    sxPEiweiß = selectedsetPoint.xPEiweiß;
+    szucker = selectedsetPoint.zucker;
+    sstaerke = selectedsetPoint.staerke;
+    sbestStaerke = selectedsetPoint.bestStaerke;
+    szuckerUndStaerke = selectedsetPoint.zuckerUndStaerke;
+    spansenverfügbarerAnteilDerStaerke = selectedsetPoint.pansenverfügbarerAnteilDerStaerke;
   }
 
   //save input values to db if id is set, else create new setPoint
   async function savesetPoint() {
-    let setPoint: ISetPoint = {
-      id: id,
-      bezeichnung: bezeichnung,
-      tsGehalt: tsGehalt,
-      energiedichteMJ: energieDichteMJ,
-      peNDF: peNDF,
-      xPEiweiß: xPEiweiß,
-      zucker: zucker,
-      staerke: staerke,
-      bestStaerke: bestStaerke,
-      zuckerUndStaerke: zuckerUndStaerke,
-      pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
+    let nSetPoint: ISetPoint = {
+      id: sid,
+      bezeichnung: sbezeichnung,
+      tsGehalt: stsGehalt,
+      energiedichteMJ: senergieDichteMJ,
+      peNDF: speNDF,
+      xPEiweiß: sxPEiweiß,
+      zucker: szucker,
+      staerke: sstaerke,
+      bestStaerke: sbestStaerke,
+      zuckerUndStaerke: szuckerUndStaerke,
+      pansenverfügbarerAnteilDerStaerke: spansenverfügbarerAnteilDerStaerke
     };
-    if (setPoint.id !== -1) {
-      let setPoint: ISetPoint = {
-      id: id,
-      bezeichnung: bezeichnung,
-      tsGehalt: tsGehalt,
-      energiedichteMJ: energieDichteMJ,
-      peNDF: peNDF,
-      xPEiweiß: xPEiweiß,
-      zucker: zucker,
-      staerke: staerke,
-      bestStaerke: bestStaerke,
-      zuckerUndStaerke: zuckerUndStaerke,
-      pansenverfügbarerAnteilDerStaerke: pansenverfügbarerAnteilDerStaerke
-      };
-      await updateSetPoint(setPoint);
-    }
-      window.location.reload();
-    }
+    await updateSetPoint(nSetPoint);
+    window.location.reload();
+  }
 
 
   //Set values of input fields to default values if new setPoint is created
@@ -135,17 +121,17 @@
     let selectedValue = await getSelectValue();
 
     if (selectedValue === -999) {
-      let setPointBezeichnung = '';
-    	let setPointId = -1;
-      let tsGehalt = 0;
-      let energieDichteMJ = 0;
-      let peNDF = 0;
-      let xPEiweiß = 0;
-      let zucker = 0;
-      let staerke = 0;
-      let bestStaerke = 0;
-      let zuckerUndStaerke = 0;
-      let pansenverfügbarerAnteilDerStaerke = 0;
+      let sbezeichnung = '';
+    	let sId = -1;
+      let stsGehalt = 0;
+      let senergieDichteMJ = 0;
+      let speNDF = 0;
+      let sxPEiweiß = 0;
+      let szucker = 0;
+      let sstaerke = 0;
+      let sbestStaerke = 0;
+      let szuckerUndStaerke = 0;
+      let spansenverfügbarerAnteilDerStaerke = 0;
     } else {
       await setValues(selectedValue);
     }
@@ -188,7 +174,7 @@
             id="setPointName"
             placeholder="Name"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={bezeichnung}
+            bind:value={sbezeichnung}
           />
 
           <!-------------------------- label for input ts -------------------------->
@@ -198,7 +184,7 @@
             id="tsGehalt"
             placeholder="tsGehalt in %"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={tsGehalt}
+            bind:value={stsGehalt}
           />
           <!-------------------------- label for input EnergiedichteMJ -------------------------->
           <label class="label" for="energiedichteMJ"> EnergieDichteMJ </label>
@@ -207,7 +193,7 @@
             id="energiedichteMJ"
             placeholder="in MJ pro kg TS"
             class = "input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={energieDichteMJ}
+            bind:value={senergieDichteMJ}
           />
           <!-------------------------- label for input peNDF -------------------------->
           <label class="label" for="peNDF"> PENDF </label>
@@ -216,7 +202,7 @@
             id="peNDF"
             placeholder="peNDF"
             class ="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={peNDF}
+            bind:value={speNDF}
           />
           <!-------------------------- label for input xPEiweiß -------------------------->
           <label class="label" for="xPEiweiß"> XPEiweiß </label>
@@ -225,7 +211,7 @@
             id="xPEiweiß"
             placeholder="xPEiweiß"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={xPEiweiß}
+            bind:value={sxPEiweiß}
           />
           <!-------------------------- label for input zucker -------------------------->
           <label class="label" for="zucker"> Zucker </label>
@@ -234,7 +220,7 @@
             id="zucker"
             placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={zucker}
+            bind:value={szucker}
           />
           <!-------------------------- label for input staerke -------------------------->
           <label class="label" for="staerke"> Staerke </label>
@@ -243,7 +229,7 @@
             id="staerke"
             placeholder="in g pro kg TS"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={staerke}
+            bind:value={sstaerke}
           />
           <!-------------------------- label for input bestStaerke -------------------------->
           <label class="label" for="bestStaerke"> bestStaerke </label>
@@ -252,7 +238,7 @@
             id="bestStaerke"
             placeholder="bestStaerke"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={bestStaerke}
+            bind:value={sbestStaerke}
           />
           <!-------------------------- label for input ZuckerUndStaerke -------------------------->
           <label class="label" for="zuckerUndStaerke"> ZuckerUndStaerke </label>
@@ -261,7 +247,7 @@
             id="zuckerUndStaerke"
             placeholder="zuckerUndStaerke"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={zuckerUndStaerke}
+            bind:value={szuckerUndStaerke}
           />
           <!-------------------------- label for input pansenverfügbarerAnteilDerStaerke -------------------------->
           <label class="label" for="pansenverfügbarerAnteilDerStaerke"> pansenverfügbarerAnteilDerStaerke </label>
@@ -270,20 +256,20 @@
             id="pansenverfügbarerAnteilDerStaerke"
             placeholder="pansenverfügbarerAnteilDerStaerke"
             class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
-            bind:value={pansenverfügbarerAnteilDerStaerke}
+            bind:value={spansenverfügbarerAnteilDerStaerke}
           />
         </div>
       </div>
     </div>
     <div class="flex justify-center ml-12 mr-12">
-      <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
+      
         <button
           class="btn bg-green-600 m-6"
           on:click={async () => {
-            //await updateSetPoint();
+            savesetPoint();
           }}>Speichern</button
         >
-      </div>
+     
     </div>
   </div>
 </div>
