@@ -71,16 +71,13 @@
   async function getSelectValue() {
     var selectedValue: number = +(document.getElementById('SetPointDropdown') as HTMLInputElement)
       .value;
-    console.log('selectedValue: ' + selectedValue);
     setCurrentSetPoint(await getSetPointById(selectedValue));
     return selectedValue;
   }
 
   //set values of input fields to values of selected setPoint
   async function setValues(id: number) {
-    console.log('id: ' + id);
     var selectedsetPoint = await getSetPointById(id);
-    console.log('selectedsetPoint: ' + selectedsetPoint);
     if (selectedsetPoint.id !== undefined) {
       sid = selectedsetPoint.id;
     }
