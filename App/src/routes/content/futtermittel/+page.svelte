@@ -78,15 +78,12 @@
   async function getSelectValue() {
     var selectedValue: number = +(document.getElementById('FuttMitDropdown') as HTMLInputElement)
       .value;
-    console.log('selectedValue: ' + selectedValue);
     return selectedValue;
   }
 
   //set values of input fields to values of selected food
   async function setValues(id: number) {
-    console.log('id: ' + id);
     var selectedFood = await getFuttermittel(id);
-    console.log('selectedFood: ' + selectedFood);
     if (selectedFood.id !== undefined) {
       futtmitId = selectedFood.id;
     }
@@ -393,7 +390,6 @@
         <button
           class="btn bg-red-600 m-6"
           on:click={async () => {
-            console.log('deleting futtmitId', futtmitId);
             await deleteFuttermittel(futtmitId);
             window.location.reload();
           }}>Löschen</button
