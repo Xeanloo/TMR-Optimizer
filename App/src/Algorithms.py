@@ -373,7 +373,7 @@ class G_SiliaoSuanfa(object):
     def evaluate(self, ind):
         g_wuzhi = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind)))
         # 价格
-        return (np.sum(np.asarray(self.jiage) * np.asarray(ind)))/g_wuzhi,
+        return (np.sum(np.asarray(self.jiage) * np.asarray(ind)))/g_wuzhi * 100,
 
     ## 施加惩罚
     def feasible(self, ind):
@@ -523,7 +523,7 @@ class G_SiliaoSuanfa(object):
         toolbox.register('mutate', tools.mutFlipBit, indpb=0.5)
 
         # 生成族群
-        popSize = 2500
+        popSize = 2800
         toolbox.register('population', tools.initRepeat, list, toolbox.individual)
         pop = toolbox.population(popSize)
 
@@ -547,7 +547,7 @@ class G_SiliaoSuanfa(object):
         logbook.record(gen=0, nevals=len(invalid_ind), **record)
 
         # 参数设置
-        ngen = 200
+        ngen = 280
         cxpb = 0.8
         mutpb = 0.2
         # 遗传算法迭代
@@ -602,8 +602,7 @@ class G_SiliaoSuanfa(object):
         # print('G物质总重量: ' + str(G_KG))
         # print(list(zuiyoubili * G_KG))
         # print('各饲料物质重量: ' + str(zuiyoubili * G_KG))
-        #综合价格
-        print('prompt information: ' + str(bestFit))
+        # print('综合价格: ' + str(bestFit))
 
         ind = bestInd
         # 总重量
@@ -677,12 +676,15 @@ class G_SiliaoSuanfa(object):
             ['constraint9',yueshu9],
             ['F_TT',F_TT],
             ['F_TM',F_TM],
+            ['prompt',str(bestFit)],
 
         ]
 
-        print('======== Results =======')
+        print('=== Results ===')
         print(zuizhongjieguo)
         # print(ind)
+        with open('Result.txt', mode='w',encoding='utf-8') as f:
+            f.write(str(zuizhongjieguo))
 
         return [bestFit, zuiyoubili]
 
@@ -820,16 +822,16 @@ def run(file_name):
 
 
 if __name__ == '__main__':
-    #a = r'F:\wjt\遗传算法和离子算法\遗传算法和粒子算法\test3.txt'
+    #a = r'F:\python_project_all\test\test3.txt'
 
 
     import argparse
-    
+
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', type=str, default="")
-    
+
     config = parser.parse_args()
-    
+
     a = config.data
 
     run(a)
