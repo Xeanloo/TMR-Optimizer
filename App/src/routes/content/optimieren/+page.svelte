@@ -30,6 +30,8 @@
   let weigth = 1;
   let fat = 1;
 
+  //Bool for badge that is indicating running Optimization
+  //let visibilityOptimizeMsg = false;
   let visible = false;
   let disabled = false;
 
@@ -159,7 +161,7 @@
 <div class="flex justify-center mt-12 mb-12">
   <div class="card w-5/6 bg-base-100 shadow-xl p-2">
     <div class="flex justify-center lg:flex-row">
-      <div class="card w-4/6 bg-base-400 shadow-xl p-2 gap-3">
+      <div class = "card w-4/6 bg-base-400 shadow-xl p-2 gap-3">
         <!-- Deprecated 
         <button
           class="btn btn-primary"
@@ -243,7 +245,6 @@
             a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
             var c = JSON.stringify(a);
             //var a = s.toString();
-
             window.channelPython(c, (data) => {
               window.datas = data;
 
@@ -266,6 +267,13 @@
 
           }}>OPTIMIEREN</button
         >
+          <!-- Badge to show that Optimization is running -->
+          {#if disabled}
+          <div class="flex justify-center p-2">
+            <span class="badge badge-primary badge-lg p-4">Optimierung läuft!</span>
+          </div>
+          {/if}
+
       </div>
     </div>
 
