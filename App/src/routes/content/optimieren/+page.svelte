@@ -10,7 +10,7 @@
   import { get } from 'svelte/store';
 
   //imports, vars and functions for result display
-  import { UpdateColors, FuttermittelAdapter, normAdapter } from '$lib/displayFunctions';
+  import { UpdateColors, FuttermittelAdapter, normAdapter, CalculateValues } from '$lib/displayFunctions';
   import { successColor, warningColor, errorColor } from '$lib/displayFunctions';
   import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
   import { exportPDF } from '$lib/pdfExport/pdfExport';
@@ -31,6 +31,7 @@
   let fat = 1;
 
   let visible = false;
+  let disabled = false;
 
   //inculdes all futtermitel of the current betrieb, filled dynamicly in OnMount
   let futterMittelListe: FutterMittelListe = [];
@@ -69,23 +70,26 @@
     zuckerStärke: errorColor
   };
 
-  //todo
-  function DataResultAdapter(data: string) {
-    let result: ResultManOpt = {
-      tm: 0,
-      menge: 0,
-      ts: 0,
-      mj: 0,
-      xp: 0,
-      stärke: 0,
-      bestStärke: 0,
-      zucker: 0,
-      ndf: 0,
-      kosten: 0,
-      pansen: 0,
-      zuckerStärke: 0
-    };
-    return result;
+  //takes data from python algo and returns FutterMittelListe
+  function DataFutterMittelListAdapter(data: string) {
+
+    
+
+    data = data.replaceAll("[", "");
+    data = data.replaceAll("]", "");
+
+    let dataArr = data.split(",")
+
+    if(+dataArr[dataArr.length -1] == 100000){
+      return [];
+    }
+
+    for (let i = 0; i < futterMittelListe.length; i++){
+      //futterMittelListe[i].tm = +dataArr[2*i+1];
+      futterMittelListe[i].tm = (futterMittelListe[i].futterMittel.ts * +dataArr[2*i+1]) / 100
+    }
+
+    return futterMittelListe;
   }
 
   //end of imports, vars and functions for result display
@@ -123,9 +127,7 @@
   //copy paste template
   onMount(async () => {
     backLink.set('/');
-    console.log('rndom', get(betriebsID));
     betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
-    console.log('rndom2', betriebId);
     betrieb = await getBetriebByID(betriebId);
     //await gotoPage(1);
     name = betrieb.name;
@@ -222,9 +224,14 @@
 
         <button
           class="btn p-2"
+          {disabled}
           on:click={async () => {
+
+            //disable button during optimisation
+            disabled = true;
+
             //load norms from DN
-            if (trock) {
+            if (!trock) {
               norms = normAdapter(
                 await getSetPointsMinTrockensteher(),
                 await getSetPointsMaxTrockensteher()
@@ -240,16 +247,24 @@
             window.channelPython(c, (data) => {
               window.datas = data;
 
-              console.log('returning: ');
               console.log(data);
 
-              //prepare and display results
+              //prepare results
+            
+              let fml = DataFutterMittelListAdapter(data);
 
-              //result = DataResultAdapter(data);
+              result = CalculateValues(fml);
               resultColors = UpdateColors(result, norms);
+
+              resultColors = UpdateColors(result, norms);
+
+              //display results
               visible = true;
+              //enable button after optimisation
+              disabled = false;
             });
-          }}>OPTIMIZE</button
+
+          }}>OPTIMIEREN</button
         >
       </div>
     </div>
@@ -296,7 +311,7 @@
               {#each futterMittelListe as fm}
                 <tr>
                   <td>{fm.futterMittel.name}</td>
-                  <td>tm</td>
+                  <td>{fm.tm.toFixed(2)}</td>
                   <td>{fm.menge.toFixed(2)}</td>
                   <td>{fm.futterMittel.ts.toFixed(2)}</td>
                   <td>{fm.futterMittel.mj.toFixed(2)}</td>

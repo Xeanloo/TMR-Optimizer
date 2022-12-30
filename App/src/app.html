@@ -17,17 +17,17 @@
         //replace all '/' with '\'
         path = path.replaceAll('\\', '/');
         //add correct tail
-        path = path + '/TMR-Optimizer-1/App/src/Algorithms.py --data ${data} ' + path + '/TMR-Optimizer-1/App/test.txt';
+        path = "python3.9 " + path + '/TMR-Optimizer-1/App/src/Algorithms.py --data ' + path + '/TMR-Optimizer-1/App/test.txt';
 
-        console.log(path);
-        console.log(data);
+        //console.log(path);
+        //console.log(data);
         //write a file in txt.
         fs.writeFile('./test.txt', data, (err) => {
           if (err) {
             console.log(err);
             return;
           }
-          console.log(' write finish');
+          //console.log(' write finish');
         });
 
         //const photo_cmd = `/usr/local/bin/python3.9 /Users/apple/Desktop/Spezifikation/TMR-Optimizer-1/App/src/test2.py --data ${data}`;

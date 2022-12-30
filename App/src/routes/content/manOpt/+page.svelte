@@ -20,7 +20,7 @@
   import { get } from 'svelte/store';
 
 
-  import{FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions";
+  import{CalculateValues, FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions";
   import{successColor, warningColor, errorColor} from "$lib/displayFunctions";
 
   //saves id of current betrieb
@@ -78,6 +78,7 @@
   let weigth = 1;
   let fat = 1;
 
+  /*
   //updates all dynamic values based on elements in futterMittleListe and current input
   //returns ResultManOpt
   function CalculateValues(): ResultManOpt {
@@ -153,6 +154,7 @@
 
     return res;
   }
+  */
 
   //get relevant data from db and calcualtes first results
   onMount(async () => {
@@ -188,7 +190,7 @@
     norms = normsTrokensteher;
 
     //update displayed results and colors
-    result = CalculateValues();
+    result = CalculateValues(futterMittelListe);
     resultColors = UpdateColors(result, norms);
   });
 </script>
@@ -282,7 +284,7 @@
                 min="0.0"
                 bind:value={fm.tm}
                 on:change={() => {
-                  result = CalculateValues();
+                  result = CalculateValues(futterMittelListe);
                   resultColors = UpdateColors(result, norms);
                 }}
               />
