@@ -54,7 +54,7 @@ export function FuttermittelAdapter(fm: IFuttermittel) {
 
 //updates all dynamic values based on elements in futterMittleListe and current input
 //returns ResultManOpt
-export function CalculateValues(futterMittelListe:  FutterMittelListe): ResultManOpt {
+export function CalculateValues(futterMittelListe:  FutterMittelListe){
     //create new result to return later
     const res: ResultManOpt = {
       tm: 0,
@@ -125,7 +125,7 @@ export function CalculateValues(futterMittelListe:  FutterMittelListe): ResultMa
       res.pansen = ((res.stärke - res.bestStärke) / res.stärke) * 100;
     }
 
-    return res;
+    return [res, futterMittelListe] as const;
   }
 
 

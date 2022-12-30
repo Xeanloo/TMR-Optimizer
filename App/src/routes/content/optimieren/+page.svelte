@@ -254,7 +254,7 @@
             
               let fml = DataFutterMittelListAdapter(data);
 
-              result = CalculateValues(fml);
+              [result, futterMittelListe] = CalculateValues(fml);
               resultColors = UpdateColors(result, norms);
 
               resultColors = UpdateColors(result, norms);

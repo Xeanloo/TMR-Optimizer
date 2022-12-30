@@ -51,10 +51,6 @@ export async function exportPDF(
     }
   }
 
-  console.log("here?");
-
-  console.log("generating pages");
-
   //number of Futtermittels per page
   const pageSize = 20;
 
@@ -70,17 +66,16 @@ export async function exportPDF(
   //array holding values for futtermittel on the pdf
   const store = [];
 
-  console.log("prepFuttermittel");
-
   //perpare all futtermittels
   for (let i = 0; i < numPages; i++) {
     for (let j = 0; j < pageSize; j++) {
       store.push({
         Fm: fml[i * pageSize + j] ? fml[i * pageSize + j].futterMittel.name : ' ',
         Res: fml[i * pageSize + j] ? fml[i * pageSize + j].menge.toFixed(2) : ' ',
-        ResScale: fml[i * pageSize + j] ? (fml[i * pageSize + j].menge / numCows).toFixed(2) : ' '
+        ResScale: fml[i * pageSize + j] ? (fml[i * pageSize + j].menge * numCows).toFixed(2) : ' '
       });
     }
+
     const newInput = {
       CowType: trockensteher ? 'Trockensteher' : 'Milchkühe',
 
@@ -266,14 +261,9 @@ export async function exportPDF(
     inputs.push(newInput);
   }
 
-  console.log("test");
-
   generate({ template, inputs }).then((pdf) => {
-    // Browser
+    //Open Pdf
     const blob = new Blob([pdf.buffer], { type: 'application/pdf' });
-    console.log(window.open(URL.createObjectURL(blob)),"test");
-
-    //Node.js
-    //fs.writeFileSync(`test.pdf`, pdf);
+    window.open(URL.createObjectURL(blob));
   });
 }

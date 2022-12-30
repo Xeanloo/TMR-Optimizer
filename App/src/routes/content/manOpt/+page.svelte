@@ -78,84 +78,6 @@
   let weigth = 1;
   let fat = 1;
 
-  /*
-  //updates all dynamic values based on elements in futterMittleListe and current input
-  //returns ResultManOpt
-  function CalculateValues(): ResultManOpt {
-    //create new result to return later
-    let res: ResultManOpt = {
-      tm: 0,
-      menge: 0,
-      ts: 0,
-      mj: 0,
-      xp: 0,
-      stärke: 0,
-      bestStärke: 0,
-      zucker: 0,
-      ndf: 0,
-      kosten: 0,
-      pansen: 0,
-      zuckerStärke: 0
-    };
-
-    for (let i = 0; i < futterMittelListe.length; i++) {
-      //calculate Menge for each futtermittel
-      //prevent division by 0
-      if (futterMittelListe[i].futterMittel.ts != 0) {
-        futterMittelListe[i].menge =
-          (futterMittelListe[i].tm * 100) / futterMittelListe[i].futterMittel.ts;
-      } else {
-        futterMittelListe[i].menge = 0;
-      }
-
-      //calculate summ of tm over all futtermittel
-      res.tm += futterMittelListe[i].tm;
-      //calculate summ of menge over all futtermittel
-      res.menge += futterMittelListe[i].menge;
-    }
-
-    // prevent devision by 0
-    if (res.tm != 0) {
-      //calcualte ts
-      res.ts = (res.tm / res.menge) * 100;
-
-      for (let i = 0; i < futterMittelListe.length; i++) {
-        //calculate kosten per kg instead of per 100kg
-        res.kosten += futterMittelListe[i].futterMittel.kosten * (futterMittelListe[i].menge / 100);
-        //calculate MJ MEL
-        res.mj += futterMittelListe[i].futterMittel.mj * futterMittelListe[i].tm;
-        //calculate XP
-        res.xp += futterMittelListe[i].futterMittel.xp * futterMittelListe[i].tm;
-        //calculate Stärke
-        res.stärke += futterMittelListe[i].futterMittel.stärke * futterMittelListe[i].tm;
-        //calculate best. Stärke
-        res.bestStärke += futterMittelListe[i].futterMittel.bestStärke * futterMittelListe[i].tm;
-        //calculate Zucker
-        res.zucker += futterMittelListe[i].futterMittel.zucker * futterMittelListe[i].tm;
-        //calculate NDF
-        res.ndf += futterMittelListe[i].futterMittel.ndf * futterMittelListe[i].tm;
-      }
-      //divide according to formulars
-      res.mj /= res.tm;
-      res.xp /= 10 * res.tm;
-      res.stärke /= 10 * res.tm;
-      res.bestStärke /= 10 * res.tm;
-      res.zucker /= 10 * res.tm;
-      res.ndf = 0.8 * (res.ndf / 10 / res.tm);
-    }
-    //calculate zuckerStärkeRes
-    res.zuckerStärke = res.zucker + res.stärke;
-
-    //calculate pansenRes
-    res.pansen = 0;
-    if (res.stärke != 0) {
-      res.pansen = ((res.stärke - res.bestStärke) / res.stärke) * 100;
-    }
-
-    return res;
-  }
-  */
-
   //get relevant data from db and calcualtes first results
   onMount(async () => {
     //get norms from database
@@ -190,7 +112,7 @@
     norms = normsTrokensteher;
 
     //update displayed results and colors
-    result = CalculateValues(futterMittelListe);
+    [result, futterMittelListe] = CalculateValues(futterMittelListe);
     resultColors = UpdateColors(result, norms);
   });
 </script>
@@ -284,7 +206,7 @@
                 min="0.0"
                 bind:value={fm.tm}
                 on:change={() => {
-                  result = CalculateValues(futterMittelListe);
+                  [result, futterMittelListe] = CalculateValues(futterMittelListe);
                   resultColors = UpdateColors(result, norms);
                 }}
               />

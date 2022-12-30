@@ -415,7 +415,7 @@ export const template: Template = {
       },
       Res0: {
         type: 'text',
-        position: { x: 98, y: 103 },
+        position: { x: 98, y: 102 },
         width: 20.4,
         height: 5,
         alignment: 'right',
@@ -635,7 +635,7 @@ export const template: Template = {
       },
       ResScale0: {
         type: 'text',
-        position: { x: 119, y: 103 },
+        position: { x: 119, y: 102 },
         width: 20.4,
         height: 5,
         alignment: 'right',
