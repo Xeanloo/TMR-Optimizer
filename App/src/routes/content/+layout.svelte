@@ -1,39 +1,20 @@
 <script lang="ts">
   import { pageId, betriebsIDQueryParam, betriebsID } from '../../lib/stores';
   import type { Page } from '../../lib/types/view';
-  import InputLabel from '../../lib/components/inputLabel.svelte';
-  import { page } from '$app/stores';
-  import type { IBetrieb } from '../../lib/types/db';
-  import { getBetriebByID } from '../../lib/db/farmers';
   import { backLink } from '../../lib/stores';
   import { onMount } from 'svelte';
+  import { page } from '$app/stores';
 
   // set betriebsID from query param
-  export let data: { betriebsId: string | null };
 
   try {
-    betriebsID.set(data.betriebsId ? parseInt(data.betriebsId) : null);
-    console.log('betriebsID', betriebsID);
+    betriebsID.set(parseInt($page.url.searchParams.get('betriebsID') || '0'));
   } catch (e) {
     betriebsID.set(null);
-    console.log('betriebsID', betriebsID);
   }
-
-  /** @type {import('./$types').PageLoad} */
-  function load({ url }: { url: URL }) {
-    const betriebsId = url.searchParams.get('betriebsID');
-    console.log('betriebsId', betriebsId);
-    return {
-      betriebsId: betriebsId || null
-    };
-  }
-
-  let betriebId: number;
 
   onMount(async () => {
     backLink.set('/');
-    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
-    console.log('layout setting betriebId', betriebId);
   });
 
   const pages: {
