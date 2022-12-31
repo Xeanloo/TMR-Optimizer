@@ -23,6 +23,12 @@
   import{CalculateValues, FuttermittelAdapter, normAdapter, UpdateColors} from "$lib/displayFunctions";
   import{successColor, warningColor, errorColor} from "$lib/displayFunctions";
 
+  //Toggle for bottom of page
+  //0 -> off
+  //1 -> Milchbildung
+  //2 -> Nomrmen
+  let toggle = 0;
+
   //saves id of current betrieb
   let id: number;
 
@@ -249,58 +255,186 @@
             </td>
           </tr>
         </table>
-      </div>
-      <div class="flex justify-center p-12">
-      <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
-        Has to be reworked for better UI experience-->
-        <table class="table-compact">
-          <tr>
-            <td>Durchschnittsgewicht Kühe in KG:</td>
-            <td>Fettgehalt der Milch in %:</td>
-          </tr>
-          <tr>
-            <td>
-              <input
-                type="number"
-                class="input input-primary"
-                step="1"
-                min="0.0"
-                bind:value={weigth}
-              />
-            </td>
-            <td>
-              <input
-                type="number"
-                class="input input-primary"
-                step="0.1"
-                min="0.0"
-                bind:value={fat}
-              />
-            </td>
-          </tr>
-        </table>
-      </div>
-      <div class="flex justify-center p-12">
-        <button
-          class="btn"
-          on:click={() => {
-            let out = CalculateMilkProduction(result, weigth, fat);
-
-            if (out) {
-              window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
-            } else {
-              window.alert('Error');
-            }
-          }}>Milchbildung</button
-        >
         <!-- Button for creating PDF file with calculated Results.
           Opens new browser window with PDF for now. -->
-        <button
+          <button
           class="btn"
           on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}>
           Als PDF exportieren
         </button>
       </div>
+      <div class="flex justify-center p-12">
+        <button
+        class="btn"
+        on:click={() => toggle = 1}>
+          Milchbildung
+        </button>
+        <button
+        class="btn"
+        on:click={() => toggle = 2}>
+          Normen
+        </button>
+
+      </div>
+
+
+      {#if toggle == 1}
+        <div class="flex justify-center p-12">
+        <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
+          Has to be reworked for better UI experience-->
+          <table class="table-compact">
+            <tr>
+              <td>Durchschnittsgewicht Kühe in KG:</td>
+              <td>Fettgehalt der Milch in %:</td>
+            </tr>
+            <tr>
+              <td>
+                <input
+                  type="number"
+                  class="input input-primary"
+                  step="1"
+                  min="0.0"
+                  bind:value={weigth}
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="input input-primary"
+                  step="0.1"
+                  min="0.0"
+                  bind:value={fat}
+                />
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="flex justify-center p-12">
+          <button
+            class="btn"
+            on:click={() => {
+              let out = CalculateMilkProduction(result, weigth, fat);
+
+              if (out) {
+                window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
+              } else {
+                window.alert('Error');
+              }
+            }}>Milchbildung</button
+          >
+        </div>
+      {/if}
+      
+      {#if toggle == 2}
+        <div class="flex justify-center p-12">
+          <table class="table">
+            <tr>
+              <td></td>
+              <td>Min</td>
+              <td>Max</td>
+            </tr>
+            <tr>
+              <td>
+                TS Gehalt der TMR in %
+              </td>
+              <td>
+                {norms.tsMin}
+              </td>
+              <td>
+                {norms.tsMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Energiedichte in MJ NEL/kg TM
+              </td>
+              <td>
+                {norms.mjMin}
+              </td>
+              <td>
+                {norms.mjMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                peNDF in % pro kg TM
+              </td>
+              <td>
+                {norms.ndfMin}
+              </td>
+              <td>
+                {norms.ndfMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                XP, Eiweiß in % pro kg TM
+              </td>
+              <td>
+                {norms.xpMin}
+              </td>
+              <td>
+                {norms.xpMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Zucker in % pro kg TM
+              </td>
+              <td>
+                {norms.zuckerMin}
+              </td>
+              <td>
+                {norms.zuckerMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Stärke in % pro kg TM
+              </td>
+              <td>
+                {norms.stärkeMin}
+              </td>
+              <td>
+                {norms.stärkeMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                best. Stärke in % pro kg TM
+              </td>
+              <td>
+                {norms.bestStärkeMin}
+              </td>
+              <td>
+                {norms.bestStärkeMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Zucker und Stärke in % pro kg TM
+              </td>
+              <td>
+                {norms.zuckerStärkeMin}
+              </td>
+              <td>
+                {norms.zuckerStärkeMax}
+              </td>
+            </tr>
+            <tr>
+              <td>
+                pansenverfügbarer Anteil der Stärke in %
+              </td>
+              <td>
+                {norms.pansenMin}
+              </td>
+              <td>
+                {norms.pansenMax}
+              </td>
+            </tr>
+          </table>
+        </div>
+      {/if}
     </div>
   </div>
 </div>
