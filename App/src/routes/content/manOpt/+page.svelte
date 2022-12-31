@@ -330,12 +330,17 @@
           <table class="table">
             <tr>
               <td></td>
+              <td>5% Unter</td>
               <td>Min</td>
               <td>Max</td>
+              <td>5% über</td>
             </tr>
             <tr>
               <td>
                 TS Gehalt der TMR in %
+              </td>
+              <td>
+                {norms.tsMin * 0.95}
               </td>
               <td>
                 {norms.tsMin}
@@ -343,10 +348,16 @@
               <td>
                 {norms.tsMax}
               </td>
+              <td>
+                {norms.tsMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 Energiedichte in MJ NEL/kg TM
+              </td>
+              <td>
+                {norms.mjMin * 0.95}
               </td>
               <td>
                 {norms.mjMin}
@@ -354,10 +365,16 @@
               <td>
                 {norms.mjMax}
               </td>
+              <td>
+                {norms.mjMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 peNDF in % pro kg TM
+              </td>
+              <td>
+                {norms.ndfMin * 0.95}
               </td>
               <td>
                 {norms.ndfMin}
@@ -365,10 +382,16 @@
               <td>
                 {norms.ndfMax}
               </td>
+              <td>
+                {norms.ndfMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 XP, Eiweiß in % pro kg TM
+              </td>
+              <td>
+                {norms.xpMin * 0.95}
               </td>
               <td>
                 {norms.xpMin}
@@ -376,10 +399,16 @@
               <td>
                 {norms.xpMax}
               </td>
+              <td>
+                {norms.xpMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 Zucker in % pro kg TM
+              </td>
+              <td>
+                {norms.zuckerMin * 0.95}
               </td>
               <td>
                 {norms.zuckerMin}
@@ -387,10 +416,16 @@
               <td>
                 {norms.zuckerMax}
               </td>
+              <td>
+                {norms.zuckerMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 Stärke in % pro kg TM
+              </td>
+              <td>
+                {norms.stärkeMin * 0.95}
               </td>
               <td>
                 {norms.stärkeMin}
@@ -398,10 +433,16 @@
               <td>
                 {norms.stärkeMax}
               </td>
+              <td>
+                {norms.stärkeMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 best. Stärke in % pro kg TM
+              </td>
+              <td>
+                {norms.bestStärkeMin * 0.95}
               </td>
               <td>
                 {norms.bestStärkeMin}
@@ -409,10 +450,16 @@
               <td>
                 {norms.bestStärkeMax}
               </td>
+              <td>
+                {norms.bestStärkeMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 Zucker und Stärke in % pro kg TM
+              </td>
+              <td>
+                {norms.zuckerStärkeMin * 0.95}
               </td>
               <td>
                 {norms.zuckerStärkeMin}
@@ -420,16 +467,25 @@
               <td>
                 {norms.zuckerStärkeMax}
               </td>
+              <td>
+                {norms.zuckerStärkeMax * 1.05}
+              </td>
             </tr>
             <tr>
               <td>
                 pansenverfügbarer Anteil der Stärke in %
               </td>
               <td>
+                {norms.pansenMin * 0.95}
+              </td>
+              <td>
                 {norms.pansenMin}
               </td>
               <td>
                 {norms.pansenMax}
+              </td>
+              <td>
+                {norms.pansenMax * 1.05}
               </td>
             </tr>
           </table>
