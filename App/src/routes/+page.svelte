@@ -45,7 +45,7 @@
   }
 
   pageId.set('home');
-  import { pageId, betriebsID, betriebsIDQueryParam } from '$lib/stores';
+  import { pageId, betriebsID } from '$lib/stores';
   import { initDatabase } from '$lib/db';
 </script>
 

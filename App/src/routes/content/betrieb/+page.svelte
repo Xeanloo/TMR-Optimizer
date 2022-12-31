@@ -1,17 +1,13 @@
 <script lang="ts">
-  import InputLabel from '$lib/components/inputLabel.svelte';
-  import { page } from '$app/stores';
   import { pageId, betriebsID } from '$lib/stores';
   import type { IBetrieb } from '$lib/types/db';
-  import { getBetriebByID, listAllBetriebe } from '$lib/db/farmers';
-  import { addBetrieb, listBetriebeDB, deleteBetriebDB, updateBetriebDB } from '$lib/db/farmers';
-  import db from '$lib/db';
+  import { getBetriebByID } from '$lib/db/farmers';
+  import { deleteBetriebDB, updateBetriebDB } from '$lib/db/farmers';
   import { backLink } from '$lib/stores';
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
 
   let betriebId: number;
-  const pageSize = 1;
 
   let name = '';
   let adresse = '';
@@ -19,30 +15,19 @@
   let melkendeKuehe = 0;
   let trockensteher = 0;
 
-  // Variables for displaying tasks in a paginited way
-  let betriebe: IBetrieb[] = [];
-  let currentPage = 1;
-  let totalPages = 1;
-
   // Variables for showing profile state
   let betrieb: IBetrieb | null = null;
 
   //copy paste template
-  const gotoPage = async (p: number) => {
-    const res = await listAllBetriebe(p - 1, pageSize);
-    currentPage = p;
-    betriebe = res.betriebe;
-    totalPages = res.totalPages;
-  };
-
-  //copy paste template
   onMount(async () => {
     backLink.set('/');
-    console.log('rndom', get(betriebsID));
-    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
-    console.log('rndom2', betriebId);
+    const test = get(betriebsID);
+    if (test) {
+      betriebId = test;
+    } else {
+      betriebId = 0;
+    }
     betrieb = await getBetriebByID(betriebId);
-    //await gotoPage(1);
     name = betrieb.name;
     adresse = betrieb.adresse;
     inhaber = betrieb.inhaber;

@@ -6,25 +6,16 @@
     getFuttermittel,
     deleteFuttermittel
   } from '$lib/db/cowFood';
+  import { pageId, betriebsID } from '$lib/stores';
   import type { IBetrieb, IFuttermittel } from '$lib/types/db';
-  import { getBetriebByID } from '$lib/db/farmers';
   import { backLink } from '$lib/stores';
   import { onMount } from 'svelte';
-  import db from '$lib/db';
-  import { page } from '$app/stores';
-  import Paginate from '$lib/components/layout/paginate.svelte';
-
-  import InputLabel from '$lib/components/inputLabel.svelte';
-  import { pageId } from '$lib/stores';
+  import { get } from 'svelte/store';
 
   let betriebId: number;
-  const pageSize = 1;
 
   // Variables for displaying tasks in a paginited way
   let futtermitteln: IFuttermittel[] = [];
-  let currentFood: IFuttermittel | null = null;
-  let currentPage = 1;
-  let totalPages = 1;
 
   // Variables for showing profile state
   let betrieb: IBetrieb | null = null;
@@ -50,29 +41,17 @@
   let checkedVar = false;
   let istKF = false;
 
-  let selectedValue = '';
-
-  //copy paste template
-  /*
-  const gotoPage = async (p: number) => {
-    const res = await listFuttermittelByBetrieb(p - 1, pageSize, betriebId);
-    currentPage = p;
-    totalPages = res.totalPages;
-  };
-  */
-
-  //copy paste template
   onMount(async () => {
     backLink.set('/');
-    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
+    const test = get(betriebsID);
+    if (test) {
+      betriebId = test;
+    } else {
+      betriebId = 0;
+    }
     console.log('guttmit betID', betriebId);
     futtermitteln = await listFuttermittelByBetrieb(betriebId);
-    //await gotoPage(1);
   });
-
-  function setCurrentFood(IFuttermittel: IFuttermittel) {
-    currentFood = IFuttermittel;
-  }
 
   //get value of selected option in dropdown menu. returns id of selected food
   async function getSelectValue() {
@@ -107,7 +86,6 @@
     istKF = selectedFood.istKraftFutter;
   }
 
-  pageId.set('futtermittel');
   //save input values to db if id is set, else create new food
   async function saveFood() {
     let food: IFuttermittel = {
@@ -212,7 +190,7 @@
     }
   }
 
-  //page.set('futtermittel');
+  pageId.set('futtermittel');
 </script>
 
 <div class="flex justify-center mt-12 mb-12 ">
@@ -234,17 +212,7 @@
         {/each}
         <option value="-999">Neue Futtermittel</option>
       </select>
-      <div class="dropdown dropdown-hover">
-        <!--------- OLD DROP DOWN MENU ------------>
-        <!-------
-        <label class="btn m-1">Futtermittel</label>
-        <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
-          <li>Option 1</li>
-          <li>Option 2</li>
-          <li>Option 3</li>
-        </ul>
-        --------->
-      </div>
+      <div class="dropdown dropdown-hover" />
     </div>
 
     <!--------------input fields for creating new or changing values of chosen Futtermittel --------------->
@@ -376,7 +344,6 @@
       </div>
     </div>
 
-    
     <div class="flex justify-center ml-12 mr-12">
       <div class="grid grid-cols-2 gap-4 p-4 flex-grow bg-grey rounded-lg place-items-evenly">
         <!-- Button to save changes of Futtermittel-->
