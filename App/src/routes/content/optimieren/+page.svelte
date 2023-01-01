@@ -10,7 +10,12 @@
   import { get } from 'svelte/store';
 
   //imports, vars and functions for result display
-  import { UpdateColors, FuttermittelAdapter, normAdapter, CalculateValues } from '$lib/displayFunctions';
+  import {
+    UpdateColors,
+    FuttermittelAdapter,
+    normAdapter,
+    CalculateValues
+  } from '$lib/displayFunctions';
   import { successColor, warningColor, errorColor } from '$lib/displayFunctions';
   import { CalculateMilkProduction } from '$lib/calculateMilkProduction';
   import { exportPDF } from '$lib/pdfExport/pdfExport';
@@ -80,18 +85,18 @@
 
   //takes data from python algo and returns FutterMittelListe
   function DataFutterMittelListAdapter(data: string) {
-    data = data.replaceAll("[", "");
-    data = data.replaceAll("]", "");
+    data = data.replaceAll('[', '');
+    data = data.replaceAll(']', '');
 
-    let dataArr = data.split(",")
+    let dataArr = data.split(',');
 
-    if(+dataArr[dataArr.length -1] == 100000){
+    if (+dataArr[dataArr.length - 1] == 100000) {
       return [];
     }
 
-    for (let i = 0; i < futterMittelListe.length; i++){
+    for (let i = 0; i < futterMittelListe.length; i++) {
       //futterMittelListe[i].tm = +dataArr[2*i+1];
-      futterMittelListe[i].tm = (futterMittelListe[i].futterMittel.ts * +dataArr[2*i+1]) / 100
+      futterMittelListe[i].tm = (futterMittelListe[i].futterMittel.ts * +dataArr[2 * i + 1]) / 100;
     }
 
     return futterMittelListe;
@@ -110,11 +115,6 @@
   let grundfuttSumme = 0;
   let kraftfuttSumme = 0;
 
-  // Variables for displaying tasks in a paginited way
-  let betriebe: IBetrieb[] = [];
-  let currentPage = 1;
-  let totalPages = 1;
-
   let trock = true; //true = trockenstehende, false = melkende
   let nurGrundfutter = true; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
 
@@ -122,17 +122,14 @@
   let betrieb: IBetrieb | null = null;
 
   //copy paste template
-  const gotoPage = async (p: number) => {
-    const res = await listAllBetriebe(p - 1, pageSize);
-    currentPage = p;
-    betriebe = res.betriebe;
-    totalPages = res.totalPages;
-  };
-
-  //copy paste template
   onMount(async () => {
     backLink.set('/');
-    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
+    const test = get(betriebsID);
+    if (test) {
+      betriebId = test;
+    } else {
+      betriebId = 0;
+    }
     betrieb = await getBetriebByID(betriebId);
     //await gotoPage(1);
     name = betrieb.name;
@@ -164,7 +161,7 @@
 <div class="flex justify-center mt-12 mb-12">
   <div class="card w-5/6 bg-base-100 shadow-xl p-2">
     <div class="flex justify-center lg:flex-row">
-      <div class = "card w-4/6 bg-base-400 shadow-xl p-2 gap-3">
+      <div class="card w-4/6 bg-base-400 shadow-xl p-2 gap-3">
         <!-- Deprecated 
         <button
           class="btn btn-primary"
@@ -231,7 +228,6 @@
           class="btn p-2"
           {disabled}
           on:click={async () => {
-
             //disable button during optimisation
             disabled = true;
 
@@ -254,7 +250,7 @@
               console.log(data);
 
               //prepare results
-            
+
               let fml = DataFutterMittelListAdapter(data);
 
               [result, futterMittelListe] = CalculateValues(fml);
@@ -267,16 +263,14 @@
               //enable button after optimisation
               disabled = false;
             });
-
           }}>OPTIMIEREN</button
         >
-          <!-- Badge to show that Optimization is running -->
-          {#if disabled}
+        <!-- Badge to show that Optimization is running -->
+        {#if disabled}
           <div class="flex justify-center p-2">
             <span class="badge badge-primary badge-lg p-4">Optimierung läuft!</span>
           </div>
-          {/if}
-
+        {/if}
       </div>
     </div>
 
@@ -324,16 +318,16 @@
                   <td>{fm.futterMittel.name}</td>
                   <td>
                     <input
-                    type="number"
-                    class="input input-primary"
-                    step="0.05"
-                    min="0.0"
-                    bind:value={fm.tm}
-                    on:change={() => {
-                      [result, futterMittelListe] = CalculateValues(futterMittelListe);
-                      resultColors = UpdateColors(result, norms);
-                    }}
-                  />
+                      type="number"
+                      class="input input-primary"
+                      step="0.05"
+                      min="0.0"
+                      bind:value={fm.tm}
+                      on:change={() => {
+                        [result, futterMittelListe] = CalculateValues(futterMittelListe);
+                        resultColors = UpdateColors(result, norms);
+                      }}
+                    />
                   </td>
                   <td>{fm.menge.toFixed(2)}</td>
                   <td>{fm.futterMittel.ts.toFixed(2)}</td>
@@ -360,43 +354,32 @@
                 <tr>
                   <td>Pansenverfügbarer Anteil:</td>
                   <td class={resultColors.pansen}>{result.pansen.toFixed(2)}</td>
-                  <td></td>
+                  <td />
                 </tr>
-                <tr/>
+                <tr />
                 <tr>
                   <td>Zucker und Stärke</td>
                   <td class={resultColors.zuckerStärke}>{result.zuckerStärke.toFixed(2)}</td>
-                  <td>
-                    
-                  </td>
+                  <td />
                 </tr>
               </table>
               <!-- Button for creating PDF file with calculated Results.
                 Opens new browser window with PDF for now. -->
-                <button
+              <button
                 class="btn"
-                on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}>
+                on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}
+              >
                 Als PDF exportieren
               </button>
             </div>
             <div class="flex justify-center p-12">
-              <button
-              class="btn"
-              on:click={() => toggle = 1}>
-                Milchbildung
-              </button>
-              <button
-              class="btn"
-              on:click={() => toggle = 2}>
-                Normen
-              </button>
-      
+              <button class="btn" on:click={() => (toggle = 1)}> Milchbildung </button>
+              <button class="btn" on:click={() => (toggle = 2)}> Normen </button>
             </div>
-      
-      
+
             {#if toggle == 1}
               <div class="flex justify-center p-12">
-              <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
+                <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
                 Has to be reworked for better UI experience-->
                 <table class="table-compact">
                   <tr>
@@ -430,7 +413,7 @@
                   class="btn"
                   on:click={() => {
                     let out = CalculateMilkProduction(result, weigth, fat);
-      
+
                     if (out) {
                       window.alert('Milchbildung pro Kuh: ' + out.toFixed(2));
                     } else {
@@ -440,21 +423,19 @@
                 >
               </div>
             {/if}
-            
+
             {#if toggle == 2}
               <div class="flex justify-center p-12">
                 <table class="table">
                   <tr>
-                    <td></td>
+                    <td />
                     <td>5% Unter</td>
                     <td>Min</td>
                     <td>Max</td>
                     <td>5% über</td>
                   </tr>
                   <tr>
-                    <td>
-                      TS Gehalt der TMR in %
-                    </td>
+                    <td> TS Gehalt der TMR in % </td>
                     <td>
                       {norms.tsMin * 0.95}
                     </td>
@@ -469,9 +450,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      Energiedichte in MJ NEL/kg TM
-                    </td>
+                    <td> Energiedichte in MJ NEL/kg TM </td>
                     <td>
                       {norms.mjMin * 0.95}
                     </td>
@@ -486,9 +465,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      peNDF in % pro kg TM
-                    </td>
+                    <td> peNDF in % pro kg TM </td>
                     <td>
                       {norms.ndfMin * 0.95}
                     </td>
@@ -503,9 +480,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      XP, Eiweiß in % pro kg TM
-                    </td>
+                    <td> XP, Eiweiß in % pro kg TM </td>
                     <td>
                       {norms.xpMin * 0.95}
                     </td>
@@ -520,9 +495,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      Zucker in % pro kg TM
-                    </td>
+                    <td> Zucker in % pro kg TM </td>
                     <td>
                       {norms.zuckerMin * 0.95}
                     </td>
@@ -537,9 +510,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      Stärke in % pro kg TM
-                    </td>
+                    <td> Stärke in % pro kg TM </td>
                     <td>
                       {norms.stärkeMin * 0.95}
                     </td>
@@ -554,9 +525,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      best. Stärke in % pro kg TM
-                    </td>
+                    <td> best. Stärke in % pro kg TM </td>
                     <td>
                       {norms.bestStärkeMin * 0.95}
                     </td>
@@ -571,9 +540,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      Zucker und Stärke in % pro kg TM
-                    </td>
+                    <td> Zucker und Stärke in % pro kg TM </td>
                     <td>
                       {norms.zuckerStärkeMin * 0.95}
                     </td>
@@ -588,9 +555,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      pansenverfügbarer Anteil der Stärke in %
-                    </td>
+                    <td> pansenverfügbarer Anteil der Stärke in % </td>
                     <td>
                       {norms.pansenMin * 0.95}
                     </td>

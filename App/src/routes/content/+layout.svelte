@@ -9,7 +9,9 @@
 
   try {
     betriebsID.set(parseInt($page.url.searchParams.get('betriebsID') || '0'));
+    console.log('1');
   } catch (e) {
+    console.log('2');
     betriebsID.set(null);
   }
 

@@ -4,12 +4,10 @@ import {
   type IFuttermittel,
   Betrieb,
   Futtermittel,
-  type ISetPoint,
-  Setpoint
+  type ISetPoint
 } from '../types/db';
 import { addBetrieb } from './farmers';
 //import { createFuttermittelDB } from './cowFood';
-import { addSetPoint } from './setPoints';
 import db from '../db';
 
 export class DB extends Dexie {
@@ -19,7 +17,7 @@ export class DB extends Dexie {
 
   constructor() {
     super('DB');
-    this.version(3).stores({
+    this.version(6).stores({
       betriebe: '++id, name, adresse, inhaber, melkendeKühe, trockenStehendeKühe',
       futtermittel:
         '++id , betriebID , name, checked, istKraftFutter, tsInProzent, mjNEL, xp, lysin, meth, staerke, bestStaerke, zucker, rnb, ndf, adl, energiedichte, eiweiß, euroProKG, mengeLetzteBerrechnung',
@@ -166,47 +164,6 @@ export const initDatabase = async (): Promise<IBetrieb> => {
     0
   );
 
-  const minMelkend = new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0);
-
-  const maxMelkend = new Setpoint(
-    'Max. Melkend',
-    40.0,
-    100.0,
-    100.0,
-    17.25,
-    6.0,
-    22.0,
-    6.0,
-    26.0,
-    78.0
-  );
-
-  const minTrockenstehend = new Setpoint(
-    'Min. Trockenstehend',
-    35.0,
-    5.9,
-    28.0,
-    13.0,
-    2.5,
-    15.0,
-    0.0,
-    0.0,
-    0.0
-  );
-
-  const maxTrockenstehend = new Setpoint(
-    'Max. Trockenstehend',
-    40.0,
-    6.3,
-    36.0,
-    15.0,
-    5.0,
-    16.5,
-    6.0,
-    20.0,
-    78.0
-  );
-
   addBetrieb(test);
 
   /*await db.setPoints.add(minTrockenstehend, 1);
@@ -216,14 +173,6 @@ export const initDatabase = async (): Promise<IBetrieb> => {
     await db.setPoints.add(minMelkend, 3);
 
     await db.setPoints.add(maxMelkend, 4);*/
-
-  await addSetPoint(minTrockenstehend, 1);
-
-  await addSetPoint(maxTrockenstehend, 2);
-
-  await addSetPoint(minMelkend, 3);
-
-  await addSetPoint(maxMelkend, 4);
 
   await db.futtermittel.add(futter1);
 

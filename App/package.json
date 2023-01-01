@@ -1,12 +1,12 @@
 {
-  "name": "sveltekit-demo",
-  "version": "0.0.1",
-  "description": "sveltekit-demo",
+  "name": "tmr-optimizer",
+  "version": "1.0.0",
+  "description": "tmr-optimizer",
   "author": {
-    "name": "Patric Plattner",
-    "email": "patric@patricplattner.de"
+    "name": "Julian Schwarzien, Wei Xia, Shaochen Wu, Kim-Marcel Isensee, Florian Bantelmann, Xean Effendy",
+    "email": "tmr-optimizer-1@se.uni-hannover.de"
   },
-  "main": "main.cjs",
+  "main": "electron/main.cjs",
   "private": true,
   "scripts": {
     "dev": "vite dev",
@@ -19,10 +19,14 @@
     "pack-mac-arm64": "npm run build && electron-builder --dir --mac dmg",
     "dist-mac-arm64": "npm run build && electron-builder --mac --arm64",
     "pack-win": "npm run build && electron-builder --dir --win --x64",
-    "dist-win": "npm run build && electron-builder --win msi",
+    "dist": "npm run build && electron-builder",
     "pack-linux": "npm run build && electron-builder --dir --linux",
     "dist-linux": "npm run build && electron-builder --linux AppImage",
-    "cc": "electron ./electron/main.cjs"
+    "cc": "electron ./electron/main.cjs",
+    "nodemon": "nodemon",
+    "dev-nodemon": "rollup -c -w",
+    "compile": "tsc",
+    "start": "npm run compile && npm run build && electron ."
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "next",
@@ -36,6 +40,7 @@
     "eslint": "^8.16.0",
     "eslint-config-prettier": "^8.3.0",
     "eslint-plugin-svelte3": "^4.0.0",
+    "nodemon": "^2.0.20",
     "postcss": "^8.4.19",
     "prettier": "^2.6.2",
     "prettier-plugin-svelte": "^2.7.0",
@@ -52,10 +57,13 @@
     "@pdfme/generator": "^1.0.17",
     "daisyui": "^2.39.1",
     "dexie": "^3.2.2",
+    "electron-serve": "^1.1.0",
     "svelte-icons": "^2.1.0"
   },
   "build": {
-    "appId": "de.kek",
+    "appId": "com.TMR-Optimizer-1.app",
+    "productName": "TMROptimizer",
+    "target": "NSIS",
     "asar": false,
     "files": [
       {
@@ -71,9 +79,18 @@
     "directories": {
       "output": "dist"
     },
-    "dmg": {
-      "title": "Sveltekit Demo",
-      "backgroundColor": "#600"
-    }
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "oneClick": false
+    },
+    "extraResources": [
+      {
+        "from": "python",
+        "to": "python",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
   }
 }
