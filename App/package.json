@@ -26,7 +26,7 @@
     "nodemon": "nodemon",
     "dev-nodemon": "rollup -c -w",
     "compile": "tsc",
-    "start": "npm run compile && npm run build && electron ."
+    "start": "npm run compile && npm run build && electron ./"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "next",

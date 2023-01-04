@@ -41,7 +41,7 @@
     const id = await getNewestBetriebID();
     console.log('typeof id:', typeof id);
     console.log('newID profile', id);
-    location.href = '/content/betrieb/?betriebId=' + id;
+    window.location.reload();
   }
 
   pageId.set('home');
@@ -52,7 +52,7 @@
 <!-- HOME PAGE NAVBAR-->
 <div class="navbar bg-primary text-primary-content sticky top-0 z-40">
   <div class="navbar-start px-4">
-    <a class="btn btn-ghost" href="./">TMR Optimizer</a>
+    <a class="btn btn-ghost" href="/">TMR Optimizer</a>
   </div>
 </div>
 
@@ -71,7 +71,7 @@
           <!-- Button to choose Betrieb and go to next page (now futtermittel) -->
           <a
             class="btn btn-primary btn-circle"
-            href="./content/futtermittel/?betriebsID={betrieb.id || 0}"
+            href="./content/betrieb/?betriebsID={betrieb.id || 0}"
             on:click={() => {
               betriebsID.set(betrieb.id || 0);
             }}><MdArrowForward /></a
