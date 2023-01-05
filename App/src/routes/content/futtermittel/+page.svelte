@@ -63,6 +63,7 @@
   //set values of input fields to values of selected food
   async function setValues(id: number) {
     var selectedFood = await getFuttermittel(id);
+    console.log(selectedFood.name, selectedFood.id);
     if (selectedFood.id !== undefined) {
       futtmitId = selectedFood.id;
     }
@@ -157,7 +158,7 @@
         istKraftFutter: istKF
       };
       await createFuttermittelDB(food);
-      window.location.reload();
+      futtermitteln = await listFuttermittelByBetrieb(betriebId);
     }
   }
 
@@ -194,6 +195,8 @@
     istKF = false;
   }
 
+  let bindTest: number;
+
   pageId.set('futtermittel');
 </script>
 
@@ -202,6 +205,7 @@
     <div class="flex justify-center">
       <!-- Dropdown to select saved Futtermittel for chosen betrieb or create new Futtermittel-->
       <select
+        bind:value={bindTest}
         class="p-2 rounded-lg"
         name="Futtermittel"
         id="FuttMitDropdown"
@@ -209,6 +213,7 @@
           await selectFunction();
         }}
       >
+        <option value="" selected disabled hidden>Hier auswählen</option>
         <option value="-999">Neue Futtermittel</option>
         {#each futtermitteln as futtmit}
           <option value={futtmit.id}>
@@ -364,13 +369,7 @@
             if (futtmitId !== -999 && futtmitId !== -1) {
               await deleteFuttermittel(futtmitId);
               futtermitteln = await listFuttermittelByBetrieb(betriebId);
-              futtmitId = -999;
               refresh();
-              let torefresh = window.location.href;
-              console.log('torefresh= ', torefresh);
-              let testPath = '/content/futtermittel' + { $betriebsIDQueryParam };
-              console.log('testPath= ', testPath);
-              return false;
             }
           }}>Löschen</button
         >
