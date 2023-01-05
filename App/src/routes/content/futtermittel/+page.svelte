@@ -6,7 +6,7 @@
     getFuttermittel,
     deleteFuttermittel
   } from '$lib/db/cowFood';
-  import { pageId, betriebsID } from '$lib/stores';
+  import { pageId, betriebsID, betriebsIDQueryParam } from '$lib/stores';
   import type { IBetrieb, IFuttermittel } from '$lib/types/db';
   import { backLink } from '$lib/stores';
   import { onMount } from 'svelte';
@@ -166,28 +166,32 @@
     let selectedValue = await getSelectValue();
 
     if (selectedValue === -999) {
-      futtmitId = -1;
-      futtmitName = '';
-      ts = 0;
-      mjnel = 0;
-      xp = 0;
-      lysin = 0;
-      staerke = 0;
-      zucker = 0;
-      ndf = 0;
-      rnb = 0;
-      adl = 0;
-      preis = 0;
-      eiweiß = 0;
-      energiedichte = 0;
-      bestStaerke = 0;
-      meth = 0;
-      previousCache = 0;
-      checkedVar = false;
-      istKF = false;
+      await refresh();
     } else {
       await setValues(selectedValue);
     }
+  }
+
+  async function refresh() {
+    futtmitId = -1;
+    futtmitName = '';
+    ts = 0;
+    mjnel = 0;
+    xp = 0;
+    lysin = 0;
+    staerke = 0;
+    zucker = 0;
+    ndf = 0;
+    rnb = 0;
+    adl = 0;
+    preis = 0;
+    eiweiß = 0;
+    energiedichte = 0;
+    bestStaerke = 0;
+    meth = 0;
+    previousCache = 0;
+    checkedVar = false;
+    istKF = false;
   }
 
   pageId.set('futtermittel');
@@ -205,12 +209,12 @@
           await selectFunction();
         }}
       >
+        <option value="-999">Neue Futtermittel</option>
         {#each futtermitteln as futtmit}
           <option value={futtmit.id}>
             {futtmit.name}
           </option>
         {/each}
-        <option value="-999">Neue Futtermittel</option>
       </select>
       <div class="dropdown dropdown-hover" />
     </div>
@@ -357,8 +361,17 @@
         <button
           class="btn bg-red-600 m-6"
           on:click={async () => {
-            await deleteFuttermittel(futtmitId);
-            window.location.reload();
+            if (futtmitId !== -999 && futtmitId !== -1) {
+              await deleteFuttermittel(futtmitId);
+              futtermitteln = await listFuttermittelByBetrieb(betriebId);
+              futtmitId = -999;
+              refresh();
+              let torefresh = window.location.href;
+              console.log('torefresh= ', torefresh);
+              let testPath = '/content/futtermittel' + { $betriebsIDQueryParam };
+              console.log('testPath= ', testPath);
+              return false;
+            }
           }}>Löschen</button
         >
       </div>
