@@ -86,7 +86,14 @@
     "extraResources": [
       {
         "from": "python",
-        "to": "./app/python",
+        "to": "./app",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "src/algorithms.py",
+        "to": "./app",
         "filter": [
           "**/*"
         ]

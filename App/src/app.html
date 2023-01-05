@@ -9,15 +9,32 @@
       const { exec } = require('child_process');
 
       window.channelPython = function (data, callback) {
-        
         //get path to current directory
-        let path = __dirname
+        let path = __dirname;
+        /*
         //remove unnessacary tail
-        path = path.split("\\TMR-Optimizer-1\\App\\")[0];
+        path = path.split('\\TMR-Optimizer-1\\App\\')[0];
+        console.log('after1' + path);
         //replace all '/' with '\'
         path = path.replaceAll('\\', '/');
-        //add correct tail
-        path = "python3.9 " + path + '/TMR-Optimizer-1/App/src/Algorithms.py --data ' + path + '/TMR-Optimizer-1/App/test.txt';
+        console.log('after2' + path);
+        //add correct tail for dev
+        path =
+          'python3.9 ' +
+          path +
+          '/TMR-Optimizer-1/App/src/Algorithms.py --data ' +
+          path +
+          '/TMR-Optimizer-1/App/test.txt';
+        */
+
+        //remove unnessacary tail
+        path = path.split('\\resources\\electron.asar\\renderer')[0];
+        console.log('after split' + path);
+        //replace all '/' with '\'
+        path = path.replaceAll('\\', '/');
+        console.log('replace' + path);
+        //add correct tail for prod
+        path = 'python ' + path + '/resources/app/Algorithms.py --data ' + path + '/test.txt';
 
         //console.log(path);
         //console.log(data);
@@ -45,7 +62,7 @@
       };
 
       const fs = require('fs');
-      fs.stat('./package.json', (err, data) => {
+      fs.stat('./resources/app/package.json', (err, data) => {
         if (err) {
           console.log(err);
           return;
@@ -62,6 +79,16 @@
         }
         console.log('Dirc finish');
       });
+
+      let path = __dirname;
+      path = path.split('\\resources\\electron.asar\\renderer')[0];
+      console.log('after split' + path);
+      //replace all '/' with '\'
+      path = path.replaceAll('\\', '/');
+      console.log('replace' + path);
+      //add correct tail for prod
+      path = 'python ' + path + '/resources/app/Algorithms.py --data ' + path + '/test.txt';
+      console.log('final' + path);
 
       //const fs = require('fs');
       //fs.writeFile('./test.txt', data, (err) => {
