@@ -141,7 +141,7 @@
         melkendeKühe: melkendeKuehe,
         trockenStehendeKühe: trockensteher
       });
-      location.href = '/content/futtermittel/?betriebsID=' + betriebId;
+      location.href = '/content/futtermittel/?betriebId=' + betriebId;
     }}>Speichern und weiter</button
   >
 </body>

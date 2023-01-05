@@ -41,7 +41,7 @@
     const id = await getNewestBetriebID();
     console.log('typeof id:', typeof id);
     console.log('newID profile', id);
-    window.location.reload();
+    location.href = '/content/betrieb/?betriebId=' + id;
   }
 
   pageId.set('home');
@@ -71,7 +71,7 @@
           <!-- Button to choose Betrieb and go to next page (now futtermittel) -->
           <a
             class="btn btn-primary btn-circle"
-            href="./content/betrieb/?betriebsID={betrieb.id || 0}"
+            href="/content/futtermittel/?betriebsID={betrieb.id || 0}"
             on:click={() => {
               betriebsID.set(betrieb.id || 0);
             }}><MdArrowForward /></a

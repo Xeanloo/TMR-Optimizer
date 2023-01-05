@@ -34,7 +34,6 @@
 
   //Variables needed to switch button text and load correct norms
   let trockensteher = true;
-  let buttonLabel = 'Trockensteher';
 
   //saves norms for trockensteher, loaded from db in onMount()
   let normsTrokensteher: NormsManOpt;
@@ -125,23 +124,6 @@
 
 <div class="flex justify-center mt-12">
   <div class="card overflow-x-auto bg-base-300 shadow-xl w-11/12">
-    <!-- This button and the toggle down below is redundant. One has to be set deprecated after Team-Meeting -->
-    <!-- deprecated
-    <button
-      class="btn"
-      on:click={() => {
-        if (!trockensteher) {
-          buttonLabel = 'Trockensteher';
-          norms = normsTrokensteher;
-        } else {
-          buttonLabel = 'Milchkühe';
-          norms = normsMilchkühe;
-        }
-        trockensteher = !trockensteher;
-        resultColors = UpdateColors(result, norms);
-      }}>{buttonLabel}</button
-    >
-    -->
     <!-- Toggle to choose between optimization for Milchkühe or Trockensteher -->
     <div class="flex justify-center p-2">
       <p class="pr-2">Milchkühe</p>
@@ -217,6 +199,7 @@
                 }}
               />
             </td>
+            <!--Create fields for remaining information-->
             <td>{fm.menge.toFixed(2)}</td>
             <td>{fm.futterMittel.ts.toFixed(2)}</td>
             <td>{fm.futterMittel.mj.toFixed(2)}</td>
@@ -274,14 +257,11 @@
         on:click={() => toggle = 2}>
           Normen
         </button>
-
       </div>
 
-
       {#if toggle == 1}
+        <!--Displays Inputs and Button to calculate Milchproduction-->
         <div class="flex justify-center p-12">
-        <!-- Button opens alert-window, so user can do inputs for the calculation of milk-production.
-          Has to be reworked for better UI experience-->
           <table class="table-compact">
             <tr>
               <td>Durchschnittsgewicht Kühe in KG:</td>
@@ -326,6 +306,7 @@
       {/if}
       
       {#if toggle == 2}
+        <!--Displays Norms-->
         <div class="flex justify-center p-12">
           <table class="table">
             <tr>
@@ -340,16 +321,16 @@
                 TS Gehalt der TMR in %
               </td>
               <td>
-                {norms.tsMin * 0.95}
+                {(norms.tsMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.tsMin}
+                {(norms.tsMin).toFixed(2)}
               </td>
               <td>
-                {norms.tsMax}
+                {(norms.tsMax).toFixed(2)}
               </td>
               <td>
-                {norms.tsMax * 1.05}
+                {(norms.tsMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -357,16 +338,16 @@
                 Energiedichte in MJ NEL/kg TM
               </td>
               <td>
-                {norms.mjMin * 0.95}
+                {(norms.mjMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.mjMin}
+                {(norms.mjMin).toFixed(2)}
               </td>
               <td>
-                {norms.mjMax}
+                {(norms.mjMax).toFixed(2)}
               </td>
               <td>
-                {norms.mjMax * 1.05}
+                {(norms.mjMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -374,16 +355,16 @@
                 peNDF in % pro kg TM
               </td>
               <td>
-                {norms.ndfMin * 0.95}
+                {(norms.ndfMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.ndfMin}
+                {(norms.ndfMin).toFixed(2)}
               </td>
               <td>
-                {norms.ndfMax}
+                {(norms.ndfMax).toFixed(2)}
               </td>
               <td>
-                {norms.ndfMax * 1.05}
+                {(norms.ndfMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -391,16 +372,16 @@
                 XP, Eiweiß in % pro kg TM
               </td>
               <td>
-                {norms.xpMin * 0.95}
+                {(norms.xpMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.xpMin}
+                {(norms.xpMin).toFixed(2)}
               </td>
               <td>
-                {norms.xpMax}
+                {(norms.xpMax).toFixed(2)}
               </td>
               <td>
-                {norms.xpMax * 1.05}
+                {(norms.xpMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -408,16 +389,16 @@
                 Zucker in % pro kg TM
               </td>
               <td>
-                {norms.zuckerMin * 0.95}
+                {(norms.zuckerMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.zuckerMin}
+                {(norms.zuckerMin).toFixed(2)}
               </td>
               <td>
-                {norms.zuckerMax}
+                {(norms.zuckerMax).toFixed(2)}
               </td>
               <td>
-                {norms.zuckerMax * 1.05}
+                {(norms.zuckerMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -425,16 +406,16 @@
                 Stärke in % pro kg TM
               </td>
               <td>
-                {norms.stärkeMin * 0.95}
+                {(norms.stärkeMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.stärkeMin}
+                {(norms.stärkeMin).toFixed(2)}
               </td>
               <td>
-                {norms.stärkeMax}
+                {(norms.stärkeMax).toFixed(2)}
               </td>
               <td>
-                {norms.stärkeMax * 1.05}
+                {(norms.stärkeMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -442,16 +423,16 @@
                 best. Stärke in % pro kg TM
               </td>
               <td>
-                {norms.bestStärkeMin * 0.95}
+                {(norms.bestStärkeMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.bestStärkeMin}
+                {(norms.bestStärkeMin).toFixed(2)}
               </td>
               <td>
-                {norms.bestStärkeMax}
+                {(norms.bestStärkeMax).toFixed(2)}
               </td>
               <td>
-                {norms.bestStärkeMax * 1.05}
+                {(norms.bestStärkeMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -459,16 +440,16 @@
                 Zucker und Stärke in % pro kg TM
               </td>
               <td>
-                {norms.zuckerStärkeMin * 0.95}
+                {(norms.zuckerStärkeMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.zuckerStärkeMin}
+                {(norms.zuckerStärkeMin).toFixed(2)}
               </td>
               <td>
-                {norms.zuckerStärkeMax}
+                {(norms.zuckerStärkeMax).toFixed(2)}
               </td>
               <td>
-                {norms.zuckerStärkeMax * 1.05}
+                {(norms.zuckerStärkeMax * 1.05).toFixed(2)}
               </td>
             </tr>
             <tr>
@@ -476,16 +457,16 @@
                 pansenverfügbarer Anteil der Stärke in %
               </td>
               <td>
-                {norms.pansenMin * 0.95}
+                {(norms.pansenMin * 0.95).toFixed(2)}
               </td>
               <td>
-                {norms.pansenMin}
+                {(norms.pansenMin).toFixed(2)}
               </td>
               <td>
-                {norms.pansenMax}
+                {(norms.pansenMax).toFixed(2)}
               </td>
               <td>
-                {norms.pansenMax * 1.05}
+                {(norms.pansenMax * 1.05).toFixed(2)}
               </td>
             </tr>
           </table>

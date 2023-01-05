@@ -1,13 +1,11 @@
 <script lang="ts">
   import { listFuttermittelByBetrieb, listFuttermittelByBetriebArr } from '$lib/db/cowFood';
   import { betriebsID, pageId } from '$lib/stores';
-  import { dataset_dev } from 'svelte/internal';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import type { IBetrieb } from '$lib/types/db';
   import { getBetriebByID, listAllBetriebe } from '$lib/db/farmers';
   import { backLink } from '$lib/stores';
-  import { get } from 'svelte/store';
 
   //imports, vars and functions for result display
   import {
@@ -32,13 +30,19 @@
     getSetPointsMinTrockensteher
   } from '$lib/db/setPoints';
 
+  //save standart values for milchproduction input fields, input fields are bount to vars
   let weigth = 1;
   let fat = 1;
 
-  //Bool for badge that is indicating running Optimization
-  //let visibilityOptimizeMsg = false;
-  let visible = false;
+  //disables optimization button and displays message while optimisation is ongoing
   let disabled = false;
+
+  //Bools to show or hide Errors and Buttons
+  let resultVisible = false;
+  
+  let noCows = false;
+  let noFood = false;
+  let optError = false
 
   //Toggle for bottom of page
   //0 -> off
@@ -90,12 +94,9 @@
 
     let dataArr = data.split(',');
 
-    if (+dataArr[dataArr.length - 1] == 100000) {
-      return [];
-    }
-
+    // dataArr is in shape [Name, value, ...]
+    // 2*i + 1 gets th i-th value
     for (let i = 0; i < futterMittelListe.length; i++) {
-      //futterMittelListe[i].tm = +dataArr[2*i+1];
       futterMittelListe[i].tm = (futterMittelListe[i].futterMittel.ts * +dataArr[2 * i + 1]) / 100;
     }
 
@@ -115,6 +116,11 @@
   let grundfuttSumme = 0;
   let kraftfuttSumme = 0;
 
+  // Variables for displaying tasks in a paginited way
+  let betriebe: IBetrieb[] = [];
+  let currentPage = 1;
+  let totalPages = 1;
+
   let trock = true; //true = trockenstehende, false = melkende
   let nurGrundfutter = true; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
 
@@ -122,16 +128,18 @@
   let betrieb: IBetrieb | null = null;
 
   //copy paste template
+  const gotoPage = async (p: number) => {
+    const res = await listAllBetriebe(p - 1, pageSize);
+    currentPage = p;
+    betriebe = res.betriebe;
+    totalPages = res.totalPages;
+  };
+
+  //copy paste template
   onMount(async () => {
     backLink.set('/');
-    const test = get(betriebsID);
-    if (test) {
-      betriebId = test;
-    } else {
-      betriebId = 0;
-    }
+    betriebId = parseInt($page.url.searchParams.get('betriebsID') || '0');
     betrieb = await getBetriebByID(betriebId);
-    //await gotoPage(1);
     name = betrieb.name;
     adresse = betrieb.adresse;
     inhaber = betrieb.inhaber;
@@ -152,9 +160,6 @@
     }
   });
 
-  let buttonLabel = 'Trockensteher (click zu ändern)'; //true = trockenstehende, false = melkende
-  let buttonLabel2 = 'nur Grundfutter (click zu ändern)'; //true = nur Grundfutter, false = Grundfutter mit Kraftfutter optimieren
-
   pageId.set('optimieren');
 </script>
 
@@ -162,24 +167,12 @@
   <div class="card w-5/6 bg-base-100 shadow-xl p-2">
     <div class="flex justify-center lg:flex-row">
       <div class="card w-4/6 bg-base-400 shadow-xl p-2 gap-3">
-        <!-- Deprecated 
-        <button
-          class="btn btn-primary"
-          on:click={() => {
-            if (!trock) {
-              buttonLabel = 'Milchkühe (click zu ändern)';
-            } else {
-              buttonLabel = 'Trockensteher (click zu ändern)';
-            }
-            trock = !trock;
-          }}>{buttonLabel}</button
-        >-->
 
         <!--Toggle to choose optimization with Milchkühe or Trockensteher-->
         <div class="flex justify-center p-2">
-          <p class="pr-2">Trockensteher</p>
+          <p class="pr-2">Milchkühe</p>
           <input type="checkbox" class="toggle" bind:checked={trock} />
-          <p class="pl-2">Milchkühe</p>
+          <p class="pl-2">Trockensteher</p>
         </div>
 
         <div class="flex justify-center p-2">
@@ -204,19 +197,6 @@
           />
         </div>
 
-        <!-- Deprecated
-        <button
-          class="btn btn-secondary "
-          on:click={() => {
-            if (!nurGrundfutter) {
-              buttonLabel2 = 'nur Grundfutter optimieren (click zu ändern)';
-            } else {
-              buttonLabel2 = 'Grundfutter mit Kraftfutter optimieren (click zu ändern)';
-            }
-            nurGrundfutter = !nurGrundfutter;
-          }}>{buttonLabel2}</button
-        >-->
-
         <!--Toggle to choose optimization with Kraftfutter oder without-->
         <div class="flex justify-center p-2">
           <p class="pr-2">Grundfutter mit Kraftfutter optimieren</p>
@@ -231,8 +211,14 @@
             //disable button during optimisation
             disabled = true;
 
+            //reset badges
+            resultVisible = false;
+            noCows = false;
+            noFood = false;
+            optError = false;
+
             //load norms from DN
-            if (!trock) {
+            if (trock) {
               norms = normAdapter(
                 await getSetPointsMinTrockensteher(),
                 await getSetPointsMaxTrockensteher()
@@ -240,16 +226,45 @@
             } else {
               norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
             }
+            var norms_type = Object.entries(norms);
             var a = await listFuttermittelByBetriebArr(betriebId);
+
+            //check if no food was found from database
+            if(a.length == 0){
+              noFood = true;
+            }
+
+            //check if no relevant cows found
+            if((trock == true && trockensteher == 0) ||(trock == false && melkendeKuehe == 0)){
+              noCows = true;
+            }
+
+            //reanable button and return from onClick if previous checks failed
+            if(noFood || noCows){
+              disabled = false;
+              return;
+            }
+
             a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
+            a.push(norms_type);
             var c = JSON.stringify(a);
 
             window.channelPython(c, (data) => {
               window.datas = data;
 
-              console.log(data);
+              console.log(window.datas);
 
               //prepare results
+
+              //check if the algorith has encountert a problem
+              let error = data;
+              
+              error = error.split('prompt')[1];
+              if(error.includes("100000.0")){
+                optError = true;
+                disabled = false;
+                return;
+              }
 
               let fml = DataFutterMittelListAdapter(data);
 
@@ -259,7 +274,7 @@
               resultColors = UpdateColors(result, norms);
 
               //display results
-              visible = true;
+              resultVisible = true;
               //enable button after optimisation
               disabled = false;
             });
@@ -271,10 +286,25 @@
             <span class="badge badge-primary badge-lg p-4">Optimierung läuft!</span>
           </div>
         {/if}
+        {#if noCows}
+          <div class="flex justify-center p-2">
+            <span class="badge badge-primary badge-lg p-4">Bitte füge dem Betrieb Kühe hinzu</span>
+          </div>
+        {/if}
+        {#if noFood}
+          <div class="flex justify-center p-2">
+            <span class="badge badge-primary badge-lg p-4">Keine Futtermitel in der Datenbank gefunden.</span>
+          </div>
+        {/if}
+        {#if optError}
+          <div class="flex justify-center p-2">
+            <span class="badge badge-primary badge-lg p-4">Die Optimierung hat kein Ergebniss gefunden. Bitte wiederhole die Optimierung oder ändere die Eingaben.</span>
+          </div>
+        {/if}
       </div>
     </div>
 
-    {#if visible}
+    {#if resultVisible}
       <div class="flex justify-center lg:flex-row flex-none">
         <div class="card bg-base-400 shadow-xl p-2 gap-3">
           <table class="table w-full">
@@ -367,7 +397,7 @@
                 Opens new browser window with PDF for now. -->
               <button
                 class="btn"
-                on:click={() => exportPDF(futterMittelListe, result, resultColors, trockensteher)}
+                on:click={() => exportPDF(futterMittelListe, result, resultColors, trock)}
               >
                 Als PDF exportieren
               </button>
@@ -428,145 +458,163 @@
               <div class="flex justify-center p-12">
                 <table class="table">
                   <tr>
-                    <td />
+                    <td></td>
                     <td>5% Unter</td>
                     <td>Min</td>
                     <td>Max</td>
                     <td>5% über</td>
                   </tr>
                   <tr>
-                    <td> TS Gehalt der TMR in % </td>
                     <td>
-                      {norms.tsMin * 0.95}
+                      TS Gehalt der TMR in %
                     </td>
                     <td>
-                      {norms.tsMin}
+                      {(norms.tsMin * 0.95).toFixed(2)}
                     </td>
                     <td>
-                      {norms.tsMax}
+                      {(norms.tsMin).toFixed(2)}
                     </td>
                     <td>
-                      {norms.tsMax * 1.05}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td> Energiedichte in MJ NEL/kg TM </td>
-                    <td>
-                      {norms.mjMin * 0.95}
+                      {(norms.tsMax).toFixed(2)}
                     </td>
                     <td>
-                      {norms.mjMin}
-                    </td>
-                    <td>
-                      {norms.mjMax}
-                    </td>
-                    <td>
-                      {norms.mjMax * 1.05}
+                      {(norms.tsMax * 1.05).toFixed(2)}
                     </td>
                   </tr>
                   <tr>
-                    <td> peNDF in % pro kg TM </td>
                     <td>
-                      {norms.ndfMin * 0.95}
+                      Energiedichte in MJ NEL/kg TM
                     </td>
                     <td>
-                      {norms.ndfMin}
+                      {(norms.mjMin * 0.95).toFixed(2)}
                     </td>
                     <td>
-                      {norms.ndfMax}
+                      {(norms.mjMin).toFixed(2)}
                     </td>
                     <td>
-                      {norms.ndfMax * 1.05}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td> XP, Eiweiß in % pro kg TM </td>
-                    <td>
-                      {norms.xpMin * 0.95}
+                      {(norms.mjMax).toFixed(2)}
                     </td>
                     <td>
-                      {norms.xpMin}
-                    </td>
-                    <td>
-                      {norms.xpMax}
-                    </td>
-                    <td>
-                      {norms.xpMax * 1.05}
+                      {(norms.mjMax * 1.05).toFixed(2)}
                     </td>
                   </tr>
                   <tr>
-                    <td> Zucker in % pro kg TM </td>
                     <td>
-                      {norms.zuckerMin * 0.95}
+                      peNDF in % pro kg TM
                     </td>
                     <td>
-                      {norms.zuckerMin}
+                      {(norms.ndfMin * 0.95).toFixed(2)}
                     </td>
                     <td>
-                      {norms.zuckerMax}
+                      {(norms.ndfMin).toFixed(2)}
                     </td>
                     <td>
-                      {norms.zuckerMax * 1.05}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td> Stärke in % pro kg TM </td>
-                    <td>
-                      {norms.stärkeMin * 0.95}
+                      {(norms.ndfMax).toFixed(2)}
                     </td>
                     <td>
-                      {norms.stärkeMin}
-                    </td>
-                    <td>
-                      {norms.stärkeMax}
-                    </td>
-                    <td>
-                      {norms.stärkeMax * 1.05}
+                      {(norms.ndfMax * 1.05).toFixed(2)}
                     </td>
                   </tr>
                   <tr>
-                    <td> best. Stärke in % pro kg TM </td>
                     <td>
-                      {norms.bestStärkeMin * 0.95}
+                      XP, Eiweiß in % pro kg TM
                     </td>
                     <td>
-                      {norms.bestStärkeMin}
+                      {(norms.xpMin * 0.95).toFixed(2)}
                     </td>
                     <td>
-                      {norms.bestStärkeMax}
+                      {(norms.xpMin).toFixed(2)}
                     </td>
                     <td>
-                      {norms.bestStärkeMax * 1.05}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td> Zucker und Stärke in % pro kg TM </td>
-                    <td>
-                      {norms.zuckerStärkeMin * 0.95}
+                      {(norms.xpMax).toFixed(2)}
                     </td>
                     <td>
-                      {norms.zuckerStärkeMin}
-                    </td>
-                    <td>
-                      {norms.zuckerStärkeMax}
-                    </td>
-                    <td>
-                      {norms.zuckerStärkeMax * 1.05}
+                      {(norms.xpMax * 1.05).toFixed(2)}
                     </td>
                   </tr>
                   <tr>
-                    <td> pansenverfügbarer Anteil der Stärke in % </td>
                     <td>
-                      {norms.pansenMin * 0.95}
+                      Zucker in % pro kg TM
                     </td>
                     <td>
-                      {norms.pansenMin}
+                      {(norms.zuckerMin * 0.95).toFixed(2)}
                     </td>
                     <td>
-                      {norms.pansenMax}
+                      {(norms.zuckerMin).toFixed(2)}
                     </td>
                     <td>
-                      {norms.pansenMax * 1.05}
+                      {(norms.zuckerMax).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.zuckerMax * 1.05).toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Stärke in % pro kg TM
+                    </td>
+                    <td>
+                      {(norms.stärkeMin * 0.95).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.stärkeMin).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.stärkeMax).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.stärkeMax * 1.05).toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      best. Stärke in % pro kg TM
+                    </td>
+                    <td>
+                      {(norms.bestStärkeMin * 0.95).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.bestStärkeMin).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.bestStärkeMax).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.bestStärkeMax * 1.05).toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Zucker und Stärke in % pro kg TM
+                    </td>
+                    <td>
+                      {(norms.zuckerStärkeMin * 0.95).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.zuckerStärkeMin).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.zuckerStärkeMax).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.zuckerStärkeMax * 1.05).toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      pansenverfügbarer Anteil der Stärke in %
+                    </td>
+                    <td>
+                      {(norms.pansenMin * 0.95).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.pansenMin).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.pansenMax).toFixed(2)}
+                    </td>
+                    <td>
+                      {(norms.pansenMax * 1.05).toFixed(2)}
                     </td>
                   </tr>
                 </table>
@@ -578,11 +626,3 @@
     {/if}
   </div>
 </div>
-
-<button
-  on:click={() => {
-    console.log(window.datas);
-  }}
->
-  opt
-</button>
