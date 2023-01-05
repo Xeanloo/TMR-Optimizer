@@ -44,8 +44,11 @@ export const listFuttermittelByBetrieb = async (givenBetriebID) => {
 //returns an array of Futtermittel(Object->Array) for the given Betrieb by its IDS
 export const listFuttermittelByBetriebArr = async (givenBetriebID) => {
     const res = await db.futtermittel.where('betriebID').equals(givenBetriebID).toArray();
-    //const itemCount = await db.futtermittel.count();
-    return res;
+    const arr = [];
+    for (let i = 0; i < res.length; i++) {
+        arr.push(Object.entries(res[i]));
+    }
+    return arr;
 };
 //returns the Futtermittel for the given ID
 export const getFuttermittel = async (id) => {

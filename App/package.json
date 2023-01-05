@@ -6,7 +6,7 @@
     "name": "Julian Schwarzien, Wei Xia, Shaochen Wu, Kim-Marcel Isensee, Florian Bantelmann, Xean Effendy",
     "email": "tmr-optimizer-1@se.uni-hannover.de"
   },
-  "main": "electron/main.cjs",
+  "main": "main.cjs",
   "private": true,
   "scripts": {
     "dev": "vite dev",
@@ -19,7 +19,7 @@
     "pack-mac-arm64": "npm run build && electron-builder --dir --mac dmg",
     "dist-mac-arm64": "npm run build && electron-builder --mac --arm64",
     "pack-win": "npm run build && electron-builder --dir --win --x64",
-    "dist": "npm run build && electron-builder",
+    "dist": "npm run compile && npm run build && electron-builder",
     "pack-linux": "npm run build && electron-builder --dir --linux",
     "dist-linux": "npm run build && electron-builder --linux AppImage",
     "cc": "electron ./electron/main.cjs",
@@ -86,7 +86,7 @@
     "extraResources": [
       {
         "from": "python",
-        "to": "python",
+        "to": "./app/python",
         "filter": [
           "**/*"
         ]

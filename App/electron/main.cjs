@@ -1,7 +1,7 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const serve = require('electron-serve');
-const loadURL = serve({ directory: './build' });
+const loadURL = serve({ directory: './' });
 const createWindow = async () => {
   const win = new BrowserWindow({
     width: 800,
@@ -9,13 +9,14 @@ const createWindow = async () => {
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: true, //允许渲染进程使用Nodejs
-      contextIsolation: true, //允许渲染进程使用Nodejs
+      contextIsolation: false, //允许渲染进程使用Nodejs
       webSecurity: false,
       enableRemoteModule: true
     }
   });
 
   await loadURL(win);
+  //win.loadURL('http://localhost:5173');
   //win.loadFile('./build/index.html');
   //mainWindow.loadURL(path.join(__dirname, 'build', 'www', 'index.html'));
   win.webContents.openDevTools();

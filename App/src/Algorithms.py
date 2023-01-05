@@ -351,7 +351,7 @@ class KandG_SiliaoSuanfa(object):
         return  [bestFit,zuiyoubili]
 
 class G_SiliaoSuanfa(object):
-    def __init__(self, a, mode=1, yonghu_K_zhongliang=0, yonghu_G_zhongliang=1):
+    def __init__(self, a,a3, mode=1, yonghu_K_zhongliang=0, yonghu_G_zhongliang=1):
 
         self.mode = mode
         dict1_temp = check_data(a)
@@ -369,6 +369,33 @@ class G_SiliaoSuanfa(object):
 
         self.yonghu_G_zhongliang = yonghu_G_zhongliang
         self.yonghu_K_zhongliang = yonghu_K_zhongliang
+
+
+        self.dict_1 = a3[0]
+
+        self.tsMin =  self.dict_1['tsMin']
+        self.tsMax =  self.dict_1['tsMax']
+        self.mjMin =  self.dict_1['mjMin']
+        self.mjMax =  self.dict_1['mjMax']
+        self.xpMin =  self.dict_1['xpMin']
+        self.xpMax =  self.dict_1['xpMax']
+        self.stärkeMin =  self.dict_1['stärkeMin']
+        self.stärkeMax =  self.dict_1['stärkeMax']
+        self.bestStärkeMin =  self.dict_1['bestStärkeMin']
+        self.bestStärkeMax =  self.dict_1['bestStärkeMax']
+        self.zuckerMin =  self.dict_1['zuckerMin']
+        self.zuckerMax =  self.dict_1['zuckerMax']
+        self.ndfMin =  self.dict_1['ndfMin']
+        self.ndfMax =  self.dict_1['ndfMax']
+        self.pansenMin =  self.dict_1['pansenMin']
+        self.pansenMax =  self.dict_1['pansenMax']
+        self.zuckerStärkeMin =  self.dict_1['zuckerStärkeMin']
+        self.zuckerStärkeMax =  self.dict_1['zuckerStärkeMax']
+
+
+
+
+
 
     def evaluate(self, ind):
         g_wuzhi = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind)))
@@ -412,18 +439,18 @@ class G_SiliaoSuanfa(object):
 
         yueshu9 = (yueshu6 - yueshu7) / yueshu6 * 100
 
-        if 33.25 <= yueshu1 <= 42 \
-                and 5.723 <= yueshu2 <= 6.615 \
-                and 27.16 <= yueshu3 <= 37.8 \
-                and 12.61 <= yueshu4 <= 15.75 \
-                and 2.425 <= yueshu5 <= 5.25 \
-                and 14.55 <= yueshu6 <= 17.325 \
-                and 0 <= yueshu7 <= 6.3 \
-                and 0 <= yueshu8 <= 21 \
-                and 0 <= yueshu9 <= 81.9:
+
+        if self.tsMin <= yueshu1 <= self.tsMax \
+                and self.mjMin <= yueshu2 <= self.mjMax \
+                and self.xpMin <= yueshu4 <= self.xpMax \
+                and self.stärkeMin <= yueshu6 <= self.stärkeMax \
+                and self.bestStärkeMin <= yueshu7 <= self.bestStärkeMax \
+                and self.zuckerMin <= yueshu5 <= self.zuckerMax \
+                and self.ndfMin <= yueshu3 <= self.ndfMax \
+                and self.pansenMin <= yueshu9 <= self.pansenMax \
+                and self.zuckerStärkeMin <= yueshu8 <= self.zuckerStärkeMax:
             return True
         return False
-
     # 死亡惩罚，当个体不满足总重量约束时，设置其个体适应度为-10
 
     ## 施加惩罚
@@ -462,15 +489,17 @@ class G_SiliaoSuanfa(object):
         yueshu8 = yueshu5 + yueshu6
 
         yueshu9 = (yueshu6 - yueshu7) / yueshu6 * 100
-        if 33.25 <= yueshu1 <= 42 \
-                and 6.693 <= yueshu2 <= 105 \
-                and 19.4 <= yueshu3 <= 105 \
-                and 15.326 <= yueshu4 <= 18.1125 \
-                and 0 <= yueshu5 <= 6.3 \
-                and 0 <= yueshu6 <= 23.1 \
-                and 0 <= yueshu7 <= 6.3 \
-                and 0 <= yueshu8 <= 27.3 \
-                and 0 <= yueshu9 <= 81.9:
+
+
+        if self.tsMin <= yueshu1 <= self.tsMax \
+                and self.mjMin <= yueshu2 <= self.mjMax \
+                and self.xpMin <= yueshu4 <= self.xpMax \
+                and self.stärkeMin <= yueshu6 <= self.stärkeMax \
+                and self.bestStärkeMin <= yueshu7 <= self.bestStärkeMax \
+                and self.zuckerMin <= yueshu5 <= self.zuckerMax \
+                and self.ndfMin <= yueshu3 <= self.ndfMax \
+                and self.pansenMin <= yueshu9 <= self.pansenMax \
+                and self.zuckerStärkeMin <= yueshu8 <= self.zuckerStärkeMax:
             return True
         return False
 
@@ -523,7 +552,7 @@ class G_SiliaoSuanfa(object):
         toolbox.register('mutate', tools.mutFlipBit, indpb=0.5)
 
         # 生成族群
-        popSize = 2800
+        popSize = 3500
         toolbox.register('population', tools.initRepeat, list, toolbox.individual)
         pop = toolbox.population(popSize)
 
@@ -547,7 +576,7 @@ class G_SiliaoSuanfa(object):
         logbook.record(gen=0, nevals=len(invalid_ind), **record)
 
         # 参数设置
-        ngen = 280
+        ngen = 200
         cxpb = 0.8
         mutpb = 0.2
         # 遗传算法迭代
@@ -724,15 +753,9 @@ def check_data(a):
             }
 
 
-
-def run_99(a):
-    # check_data(a)
-
-    Grundfutter_if  = a[:4]
-    # print(Grundfutter_if)
-    # if Grundfutter_if:
+def zuijialist_to_dict(list_1):
     temp_list = []
-    for i in a:
+    for i in list_1:
         if isinstance(i,list):
 
             temp_dict = {}
@@ -742,9 +765,20 @@ def run_99(a):
             # print(temp_dict)
 
             temp_list.append(temp_dict)
-    # print(temp_list)
 
-    return [Grundfutter_if,temp_list]
+    return  temp_list
+def run_99(a):
+    # check_data(a)
+
+    Grundfutter_if  = a[:4]
+    list_1 = a[4:-1]
+    list_2 = a[-1:]
+    # print(Grundfutter_if)
+    # if Grundfutter_if:
+    temp_list1 = zuijialist_to_dict(list_1)
+    temp_list2 = zuijialist_to_dict(list_2)
+
+    return [Grundfutter_if,temp_list1,temp_list2]
 
 
 def open_def(file_name):
@@ -775,6 +809,7 @@ def run(file_name):
 
     a1 = a[0]
     a2 = a[1]
+    a3 = a[2]
     yonghuGwuzhi = int(a1[2])
 
 
@@ -792,7 +827,7 @@ def run(file_name):
                 # print('1')
                 pass
     if len(notisK_list) <=0:
-        print('无合适的饲料')
+        print('no Grundfutter')
         return
         # print(len(notisK_list))
     zong_list = a2
@@ -811,7 +846,7 @@ def run(file_name):
 
     # if a1[1]:
 
-    a1 = G_SiliaoSuanfa(notisK_list,1,1,yonghuGwuzhi)
+    a1 = G_SiliaoSuanfa(notisK_list,a3,1,1,yonghuGwuzhi)
     b = a1.run()
 
     # else:
@@ -822,16 +857,16 @@ def run(file_name):
 
 
 if __name__ == '__main__':
-    #a = r'F:\python_project_all\test\test3.txt'
+    #a = r'F:\python_project_all\test\test.txt'
 
 
     import argparse
-
+    
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', type=str, default="")
-
+    
     config = parser.parse_args()
-
+    
     a = config.data
 
     run(a)
