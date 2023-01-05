@@ -28,6 +28,7 @@
   onMount(async () => {
     backLink.set(null);
     await gotoPage(1);
+    console.log(window.location.href);
   });
 
   async function addNewBetrieb() {
@@ -41,7 +42,8 @@
     const id = await getNewestBetriebID();
     console.log('typeof id:', typeof id);
     console.log('newID profile', id);
-    location.href = '/content/betrieb/?betriebId=' + id;
+    location.href = '/';
+    return false;
   }
 
   pageId.set('home');
@@ -71,7 +73,7 @@
           <!-- Button to choose Betrieb and go to next page (now futtermittel) -->
           <a
             class="btn btn-primary btn-circle"
-            href="/content/futtermittel/?betriebsID={betrieb.id || 0}"
+            href="/content/betrieb/?betriebsID={betrieb.id || 0}"
             on:click={() => {
               betriebsID.set(betrieb.id || 0);
             }}><MdArrowForward /></a
