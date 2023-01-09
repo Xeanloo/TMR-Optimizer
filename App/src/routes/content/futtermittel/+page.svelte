@@ -160,6 +160,7 @@
       await createFuttermittelDB(food);
       futtermitteln = await listFuttermittelByBetrieb(betriebId);
     }
+    futtermitteln = await listFuttermittelByBetrieb(betriebId);
   }
 
   //Set values of input fields to default values if new food is created

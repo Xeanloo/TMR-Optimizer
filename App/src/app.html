@@ -34,7 +34,13 @@
         path = path.replaceAll('\\', '/');
         console.log('replace' + path);
         //add correct tail for prod
-        path = 'python ' + path + '/resources/app/Algorithms.py --data ' + path + '/test.txt';
+        path =
+          path +
+          '/resources/app/python.exe ' +
+          path +
+          '/resources/app/Algorithms.py --data ' +
+          path +
+          '/test.txt';
 
         //console.log(path);
         //console.log(data);
