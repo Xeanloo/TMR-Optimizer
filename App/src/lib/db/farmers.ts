@@ -1,6 +1,7 @@
-import db from '$lib/db';
-import type { IBetrieb } from '$lib/types/db';
-import { listFuttermittelByBetrieb, deleteFuttermittel } from './cowFood';
+import db from '../db';
+import type { IBetrieb } from '../types/db';
+import { listFuttermittelByBetrieb, deleteFuttermittel ,addStandartFuttermittel} from './cowFood';
+
 
 
 //adds an new Betrieb to the Database
@@ -93,3 +94,29 @@ export const getNewestBetriebID = async (): Promise<number | undefined> => {
     return -1;
   return res['id'];
 }
+
+//add a standart Test Betrieb to the database
+export const addStandartBetrieb = async (): Promise<void> => {
+  if(listBetriebeDB.length == 0){
+    deleteAllBetriebDB();
+    const betrieb: IBetrieb = {
+      name: 'Tierzucht Müller',
+      adresse: 'Musterstraße 1 30167 Hannover',
+      inhaber: 'Max Mustermann',
+      melkendeKühe: 0,
+      trockenStehendeKühe: 0
+    }
+    await addBetrieb(betrieb);
+    await addStandartFuttermittel();
+  }
+}
+
+export const isBetriebeEmpty = async (): Promise<boolean> => {
+  const res = await db.betriebe.toArray();
+    if(res.length == 0){
+      return true;
+    }else{  
+      return false;
+    }
+}
+  

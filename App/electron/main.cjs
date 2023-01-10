@@ -19,7 +19,7 @@ const createWindow = async () => {
   //win.loadURL('http://localhost:5173');
   //win.loadFile('./build/index.html');
   //mainWindow.loadURL(path.join(__dirname, 'build', 'www', 'index.html'));
-  win.webContents.openDevTools();
+  //win.webContents.openDevTools();
 };
 /*
 function createWindow() {

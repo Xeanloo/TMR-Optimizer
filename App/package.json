@@ -77,7 +77,7 @@
       "package.json"
     ],
     "directories": {
-      "output": "dist"
+      "output": "TMROptimizerSetup"
     },
     "nsis": {
       "allowToChangeInstallationDirectory": true,

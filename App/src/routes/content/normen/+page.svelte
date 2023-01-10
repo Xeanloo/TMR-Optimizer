@@ -153,7 +153,7 @@
             {setPnt.bezeichnung}
           </option>
         {/each}
-        <option value="-999">Normen</option>
+        <option value="-999">Hier auswählen...</option>
       </select>
       <div class="dropdown dropdown-hover">
       </div>
@@ -165,7 +165,7 @@
           class="grid grid-cols-2 gap-4 flex-grow m-4 p-3 bg-base-100 rounded-lg place-items-center"
         >
           <!-------------------------- label for input name -------------------------->
-          <label class="label" for="setPointName"> SetPointName </label>
+          <label class="label" for="setPointName"> Name </label>
           <input
             type="text"
             id="setPointName"
@@ -175,7 +175,7 @@
           />
 
           <!-------------------------- label for input ts -------------------------->
-          <label class="label" for="tsGehalt"> ts </label>
+          <label class="label" for="tsGehalt"> TS </label>
           <input
             type="number"
             id="tsGehalt"
@@ -184,7 +184,7 @@
             bind:value={stsGehalt}
           />
           <!-------------------------- label for input EnergiedichteMJ -------------------------->
-          <label class="label" for="energiedichteMJ"> EnergieDichteMJ </label>
+          <label class="label" for="energiedichteMJ"> Energiedichte in MJ </label>
           <input
             type="number"
             id="energiedichteMJ"
@@ -193,7 +193,7 @@
             bind:value={senergieDichteMJ}
           />
           <!-------------------------- label for input peNDF -------------------------->
-          <label class="label" for="peNDF"> PENDF </label>
+          <label class="label" for="peNDF"> peNDF </label>
           <input
             type="number"
             id="peNDF"
@@ -202,7 +202,7 @@
             bind:value={speNDF}
           />
           <!-------------------------- label for input xPEiweiß -------------------------->
-          <label class="label" for="xPEiweiß"> XPEiweiß </label>
+          <label class="label" for="xPEiweiß"> XP Eiweiß </label>
           <input
             type="number"
             id="xPEiweiß"
@@ -220,7 +220,7 @@
             bind:value={szucker}
           />
           <!-------------------------- label for input staerke -------------------------->
-          <label class="label" for="staerke"> Staerke </label>
+          <label class="label" for="staerke"> Stärke </label>
           <input
             type="number"
             id="staerke"
@@ -229,7 +229,7 @@
             bind:value={sstaerke}
           />
           <!-------------------------- label for input bestStaerke -------------------------->
-          <label class="label" for="bestStaerke"> bestStaerke </label>
+          <label class="label" for="bestStaerke"> best. Stärke </label>
           <input
             type="number"
             id="bestStaerke"
@@ -238,7 +238,7 @@
             bind:value={sbestStaerke}
           />
           <!-------------------------- label for input ZuckerUndStaerke -------------------------->
-          <label class="label" for="zuckerUndStaerke"> ZuckerUndStaerke </label>
+          <label class="label" for="zuckerUndStaerke"> Zucker und Stärke </label>
           <input
             type="number"
             id="zuckerUndStaerke"
@@ -247,7 +247,7 @@
             bind:value={szuckerUndStaerke}
           />
           <!-------------------------- label for input pansenverfügbarerAnteilDerStaerke -------------------------->
-          <label class="label" for="pansenverfügbarerAnteilDerStaerke"> pansenverfügbarerAnteilDerStaerke </label>
+          <label class="label" for="pansenverfügbarerAnteilDerStaerke"> pansenverfügbarer Anteil der Stärke </label>
           <input
             type="number"
             id="pansenverfügbarerAnteilDerStaerke"
@@ -261,7 +261,7 @@
     <div class="flex justify-center ml-12 mr-12">
       
         <button
-          class="btn bg-green-600 m-6"
+          class="btn w-2/6 bg-green-600 m-6"
           on:click={async () => {
             savesetPoint();
           }}>Speichern</button

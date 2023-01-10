@@ -248,7 +248,7 @@
       </div>
       <div class="flex justify-center p-12">
         <button
-        class="btn"
+        class="btn mr-10"
         on:click={() => toggle = 1}>
           Milchbildung
         </button>
@@ -291,7 +291,7 @@
         </div>
         <div class="flex justify-center p-12">
           <button
-            class="btn"
+            class="btn ml-10"
             on:click={() => {
               let out = CalculateMilkProduction(result, weigth, fat);
 

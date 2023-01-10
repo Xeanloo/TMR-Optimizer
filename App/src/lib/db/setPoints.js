@@ -66,6 +66,7 @@ export const listSetPoints = async () => {
 };
 //adds Setpoint if not already in the database
 export const initSetPoints = async () => {
+    await db.setPoints.clear();
     if (getSetPointsMaxMelkend() == null && getSetPointsMaxTrockensteher() == null && getSetPointsMinMelkend() == null && getSetPointsMinTrockensteher() == null) {
         const minMelkend = new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0);
         const maxMelkend = new Setpoint('Max. Melkend', 40.0, 100.0, 100.0, 17.25, 6.0, 22.0, 6.0, 26.0, 78.0, 4.0);
@@ -77,7 +78,34 @@ export const initSetPoints = async () => {
         await addSetPoint(maxMelkend);
     }
     else {
-        throw ("Setpoints Already in Database");
+        if (getSetPointsMinTrockensteher() == null) {
+            const minTrockenstehend = new Setpoint('Min. Trockenstehend', 35.0, 5.9, 28.0, 13.0, 2.5, 15.0, 0.0, 0.0, 0.0, 1.0);
+            await addSetPoint(minTrockenstehend);
+        }
+        else {
+            updateSetPoint(new Setpoint('Min. Trockenstehend', 35.0, 5.9, 28.0, 13.0, 2.5, 15.0, 0.0, 0.0, 0.0, 1.0));
+        }
+        if (getSetPointsMaxTrockensteher() == null) {
+            const maxTrockenstehend = new Setpoint('Max. Trockenstehend', 40.0, 6.3, 36.0, 15.0, 5.0, 16.5, 6.0, 20.0, 78.0, 2.0);
+            await addSetPoint(maxTrockenstehend);
+        }
+        else {
+            updateSetPoint(new Setpoint('Max. Trockenstehend', 40.0, 6.3, 36.0, 15.0, 5.0, 16.5, 6.0, 20.0, 78.0, 2.0));
+        }
+        if (getSetPointsMinMelkend() == null) {
+            const minMelkend = new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0);
+            await addSetPoint(minMelkend);
+        }
+        else {
+            updateSetPoint(new Setpoint('Min. Melkend', 35.0, 6.9, 20.0, 15.8, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0));
+        }
+        if (getSetPointsMaxMelkend() == null) {
+            const maxMelkend = new Setpoint('Max. Melkend', 40.0, 100.0, 100.0, 17.25, 6.0, 22.0, 6.0, 26.0, 78.0, 4.0);
+            await addSetPoint(maxMelkend);
+        }
+        else {
+            updateSetPoint(new Setpoint('Max. Melkend', 40.0, 100.0, 100.0, 17.25, 6.0, 22.0, 6.0, 26.0, 78.0, 4.0));
+        }
     }
 };
 //# sourceMappingURL=setPoints.js.map

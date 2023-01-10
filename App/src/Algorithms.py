@@ -1,5 +1,5 @@
 
-## 环境设定
+## environment settings
 import numpy as np
 import matplotlib.pyplot as plt
 from deap import base, tools, creator, algorithms
@@ -38,12 +38,12 @@ class KandG_SiliaoSuanfa(object):
 
 
     def evaluate(self, ind):
-        # 价格
+        # price
         return (np.sum(np.asarray(self.jiage) * np.asarray(ind))) / float(sum(np.asarray(ind))),
 
-    ## 施加惩罚
+    ## impose punishment
     def feasible(self, ind):
-        # 总重量
+        # total weight
         z_kg = np.sum(np.asarray(ind))
 
 
@@ -77,14 +77,13 @@ class KandG_SiliaoSuanfa(object):
                                gk_wuzhi * 1000)) * 100
 
 
-        # 更新 替换Stärke*best
         yueshu7 = ((np.sum(
              np.asarray(ind, dtype='float64') * np.asarray(self.best) * np.asarray(self.danbai_hl) )) /  (gk_wuzhi*1000) ) * 100
 
         yueshu8 = yueshu5 + yueshu6
 
         yueshu9 = (yueshu6 - yueshu7) / yueshu6 * 100
-        # 约束范围
+        # Constraint scope
 
         aaa = np.sum(g_wuzhi)
         bbb = np.sum(K_wuzhi)
@@ -107,11 +106,11 @@ class KandG_SiliaoSuanfa(object):
                 and bbb == self.yonghu_K_zhongliang :
             return True
         return False
-    # 死亡惩罚，当个体不满足总重量约束时，设置其个体适应度为-10
+    # Death penalty, when the individual does not meet the total weight constraint, set its individual fitness to -10
 
-    ## 施加惩罚
+    ## impose punishment
     def feasible1(self, ind):
-        # 总重量
+        # total weight
         z_kg = np.sum(np.asarray(ind))
 
 
@@ -145,14 +144,13 @@ class KandG_SiliaoSuanfa(object):
                                gk_wuzhi * 1000)) * 100
 
 
-        # 更新 替换Stärke*best
         yueshu7 = ((np.sum(
              np.asarray(ind, dtype='float64') * np.asarray(self.best) * np.asarray(self.danbai_hl) )) /  (gk_wuzhi*1000) ) * 100
 
         yueshu8 = yueshu5 + yueshu6
 
         yueshu9 = (yueshu6 - yueshu7) / yueshu6 * 100
-        # 约束范围
+        # Constraint scope
 
         aaa = np.sum(g_wuzhi)
         bbb = np.sum(K_wuzhi)
@@ -173,7 +171,7 @@ class KandG_SiliaoSuanfa(object):
                 and bbb == self.yonghu_K_zhongliang :
             return True
         return False
-    # 死亡惩罚，当个体不满足总重量约束时，设置其个体适应度为-10
+    # Death penalty, when the individual does not meet the total weight constraint, set its individual fitness to -10
 
 
 
@@ -188,11 +186,11 @@ class KandG_SiliaoSuanfa(object):
         # plt.rcParams.update(params)
 
         # -------------------
-        ## 问题定义
-        creator.create('FitnessMin', base.Fitness, weights=(-1.0,))  # 最大问题
+        ## problem definition
+        creator.create('FitnessMin', base.Fitness, weights=(-1.0,)) 
         creator.create('Individual', list, fitness=creator.FitnessMin)
 
-        ## 个体编码 - 二进制编码
+        ## Individual Encoding - Binary Encoding
         geneLength = int(len(self.jiage))
         toolbox = base.Toolbox()
         # toolbox.register('genBinary', random.randint, 0, 1)
@@ -206,17 +204,17 @@ class KandG_SiliaoSuanfa(object):
             toolbox.decorate('evaluate', tools.DeltaPenalty(self.feasible, 100000))
         elif self.mode ==0:
             toolbox.decorate('evaluate', tools.DeltaPenalty(self.feasible1, 100000))
-        ## 注册工具
+        ## registration tool
         toolbox.register('select', tools.selTournament, tournsize=2)
         toolbox.register('mate', tools.cxTwoPoint)
         toolbox.register('mutate', tools.mutFlipBit, indpb=0.5)
 
-        # 生成族群
+        # Generation group
         popSize = 100
         toolbox.register('population', tools.initRepeat, list, toolbox.individual)
         pop = toolbox.population(popSize)
 
-        # 迭代数据
+        # iterate data
         stats = tools.Statistics(key=lambda ind:ind.fitness.values)
         stats.register('max', np.max)
         stats.register('avg', np.mean)
@@ -225,49 +223,49 @@ class KandG_SiliaoSuanfa(object):
         logbook.header = ['gen', 'nevals'] + (stats.fields)
 
         # -------------------
-        # 评价初始族群
+        # Evaluate the initial population
         invalid_ind = [ind for ind in pop if not ind.fitness.valid]
         fitnesses = toolbox.map(toolbox.evaluate, invalid_ind)
         for fitness, ind in zip(fitnesses, invalid_ind):
             ind.fitness.values = fitness
 
-        # 记录第0代的数据
+        # Record the data of generation 0
         record = stats.compile(pop)
         logbook.record(gen=0, nevals=len(invalid_ind),**record)
 
-        # 参数设置
+        # parameter settings
         ngen = 200
         cxpb = 0.8
         mutpb = 0.2
-        # 遗传算法迭代
+        # Genetic Algorithm Iteration
         for gen in range(1, ngen + 1):
-            # 育种选择
+            # breeding selection
             offspring = toolbox.select(pop, popSize)
             offspring = [toolbox.clone(_) for _ in offspring]
-            # 交叉
+            # cross
             for ind1, ind2 in zip(offspring[::2], offspring[1::2]):
                 if random.random() < cxpb:
                     toolbox.mate(ind1, ind2)
                     del ind1.fitness.values
                     del ind2.fitness.values
-            # 突变
+            # mutation
             for ind in offspring:
                 if random.random() < mutpb:
                     toolbox.mutate(ind)
                     del ind.fitness.values
-            # 评价子代
+            # evaluate offspring
             invalid_ind = [ind for ind in offspring if not ind.fitness.valid]
             fitnesses = toolbox.map(toolbox.evaluate, invalid_ind)
             for fitness, ind in zip(fitnesses, invalid_ind):
                 ind.fitness.values = fitness
-            # 环境选择
+            # environment selection
             combindPop = pop + offspring
             pop = tools.selBest(combindPop, popSize)
-            # 记录数据
+            # Record data
             record = stats.compile(pop)
             logbook.record(gen=gen, nevals=len(invalid_ind), **record)
         print(logbook)
-        ## 输出结果
+        ## output result
         bestInd = tools.selBest(pop, 1)[0]
         bestFit = bestInd.fitness.values[0]
         # weightSum = np.sum(np.asarray(jiage)*np.asarray(bestInd))
@@ -276,14 +274,14 @@ class KandG_SiliaoSuanfa(object):
 
         # weightSum = (np.sum(np.asarray(danbai_hl) * np.asarray(bestInd))) / z_kg
 
-        print('最优解为: ' + str(bestInd))
+        print('the best solution: ' + str(bestInd))
 
         zuiyoubili = np.asarray(bestInd) / np.sum(np.asarray(bestInd))
-        print('最优解比例为: ' + str(zuiyoubili))
-        print('最优解比例价格为: ' + str(np.sum(np.asarray(zuiyoubili) * np.asarray(self.jiage))))
-        print('综合价格: ' + str(bestFit))
+        print('the best radio: ' + str(zuiyoubili))
+        print('the best radio price: ' + str(np.sum(np.asarray(zuiyoubili) * np.asarray(self.jiage))))
+        print('price: ' + str(bestFit))
 
-        # 总重量
+        # total weight
         z_kg = np.sum(np.asarray(ind))
 
         g_index_temp1 = [i for i, e in enumerate(self.index_temp) if e != True]
@@ -315,7 +313,7 @@ class KandG_SiliaoSuanfa(object):
             np.asarray(self.Staerke, dtype='float64') * np.asarray(ind, dtype='float64') * np.asarray(self.danbai_hl))) / (
                            gk_wuzhi * 1000)) * 100
 
-        # 更新 替换Stärke*best
+
         yueshu7 = ((np.sum(
             np.asarray(ind, dtype='float64') * np.asarray(self.best) * np.asarray(self.danbai_hl))) / (
                                gk_wuzhi * 1000)) * 100
@@ -323,7 +321,7 @@ class KandG_SiliaoSuanfa(object):
         yueshu8 = yueshu5 + yueshu6
 
         yueshu9 = (yueshu6 - yueshu7) / yueshu6 * 100
-        # 约束范围
+        # Constraint scope
 
         aaa = np.sum(g_wuzhi)
         bbb = np.sum(K_wuzhi)
@@ -350,6 +348,9 @@ class KandG_SiliaoSuanfa(object):
 
         return  [bestFit,zuiyoubili]
 
+
+
+## only Grundfutter operation
 class G_SiliaoSuanfa(object):
     def __init__(self, a,a3, mode=1, yonghu_K_zhongliang=0, yonghu_G_zhongliang=1):
 
@@ -399,16 +400,16 @@ class G_SiliaoSuanfa(object):
 
     def evaluate(self, ind):
         g_wuzhi = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind)))
-        # 价格
+        # price
         return (np.sum(np.asarray(self.jiage) * np.asarray(ind)))/g_wuzhi * 100,
 
-    ## 施加惩罚
+    ## impose punishment
     def feasible(self, ind):
 
-        # 总重量
+        # total weight
         z_kg = np.sum(np.asarray(ind))
 
-        # 干物质总重量
+        # trockenmasse
         g_wuzhi = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind)))
 
         yueshu1 = ((np.sum(np.asarray(self.danbai_hl) * np.asarray(ind))) / z_kg)
@@ -451,15 +452,15 @@ class G_SiliaoSuanfa(object):
                 and self.zuckerStärkeMin <= yueshu8 <= self.zuckerStärkeMax:
             return True
         return False
-    # 死亡惩罚，当个体不满足总重量约束时，设置其个体适应度为-10
+    # Death penalty, when the individual does not meet the total weight constraint, set its individual fitness to -10
 
-    ## 施加惩罚
+    ## impose punishment
     def feasible1(self, ind):
 
-        # 总重量
+        # total weight
         z_kg = np.sum(np.asarray(ind))
 
-        # 干物质总重量
+        # trockenmasse
         g_wuzhi = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind)))
 
         yueshu1 = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind))) / z_kg
@@ -503,7 +504,7 @@ class G_SiliaoSuanfa(object):
             return True
         return False
 
-    # 死亡惩罚，当个体不满足总重量约束时，设置其个体适应度为-10
+    # Death penalty, when the individual does not meet the total weight constraint, set its individual fitness to -10
 
     def run(self):
         # params = {
@@ -516,11 +517,11 @@ class G_SiliaoSuanfa(object):
         # plt.rcParams.update(params)
 
         # -------------------
-        ## 问题定义
-        creator.create('FitnessMin', base.Fitness, weights=(-1.0,))  # 最大问题
+        ## problem definition
+        creator.create('FitnessMin', base.Fitness, weights=(-1.0,))  # biggest problem
         creator.create('Individual', list, fitness=creator.FitnessMin)
 
-        ## 个体编码 - 二进制编码
+        ## Individual Encoding - Binary Encoding
         geneLength = int(len(self.jiage))
         toolbox = base.Toolbox()
         # toolbox.register('genBinary', random.randint, 0, 1)
@@ -529,7 +530,7 @@ class G_SiliaoSuanfa(object):
 
         toolbox.register('individual', tools.initRepeat, creator.Individual, toolbox.genBinary, geneLength)
 
-        ## 评价函数
+        ## evaluation function
         # jiage = [3.8, 4.8, 4.2]
         # danbai_hl = [0.35, 0.33, 0.3]
         # MJ_NEL = [7,8,5]
@@ -546,17 +547,17 @@ class G_SiliaoSuanfa(object):
             toolbox.decorate('evaluate', tools.DeltaPenalty(self.feasible, 100000))
         elif self.mode == 0:
             toolbox.decorate('evaluate', tools.DeltaPenalty(self.feasible1, 100000))
-        ## 注册工具
+        ## registration tool
         toolbox.register('select', tools.selTournament, tournsize=2)
         toolbox.register('mate', tools.cxTwoPoint)
         toolbox.register('mutate', tools.mutFlipBit, indpb=0.5)
 
-        # 生成族群
-        popSize = 3500
+        # Generation group
+        popSize = 7500
         toolbox.register('population', tools.initRepeat, list, toolbox.individual)
         pop = toolbox.population(popSize)
 
-        # 迭代数据
+        # iterate data
         stats = tools.Statistics(key=lambda ind: ind.fitness.values)
         stats.register('max', np.max)
         stats.register('avg', np.mean)
@@ -565,49 +566,49 @@ class G_SiliaoSuanfa(object):
         logbook.header = ['gen', 'nevals'] + (stats.fields)
 
         # -------------------
-        # 评价初始族群
+        # Evaluate the initial population
         invalid_ind = [ind for ind in pop if not ind.fitness.valid]
         fitnesses = toolbox.map(toolbox.evaluate, invalid_ind)
         for fitness, ind in zip(fitnesses, invalid_ind):
             ind.fitness.values = fitness
 
-        # 记录第0代的数据
+        # Record the data of generation 0
         record = stats.compile(pop)
         logbook.record(gen=0, nevals=len(invalid_ind), **record)
 
-        # 参数设置
-        ngen = 200
+        # parameter settings
+        ngen = 100
         cxpb = 0.8
         mutpb = 0.2
-        # 遗传算法迭代
+        # Genetic Algorithm Iteration
         for gen in range(1, ngen + 1):
-            # 育种选择
+            # breeding selection
             offspring = toolbox.select(pop, popSize)
             offspring = [toolbox.clone(_) for _ in offspring]
-            # 交叉
+            # cross
             for ind1, ind2 in zip(offspring[::2], offspring[1::2]):
                 if random.random() < cxpb:
                     toolbox.mate(ind1, ind2)
                     del ind1.fitness.values
                     del ind2.fitness.values
-            # 突变
+            # mutation
             for ind in offspring:
                 if random.random() < mutpb:
                     toolbox.mutate(ind)
                     del ind.fitness.values
-            # 评价子代
+            # evaluate offspring
             invalid_ind = [ind for ind in offspring if not ind.fitness.valid]
             fitnesses = toolbox.map(toolbox.evaluate, invalid_ind)
             for fitness, ind in zip(fitnesses, invalid_ind):
                 ind.fitness.values = fitness
-            # 环境选择
+            # environment selection
             combindPop = pop + offspring
             pop = tools.selBest(combindPop, popSize)
-            # 记录数据
+            # Record data
             record = stats.compile(pop)
             logbook.record(gen=gen, nevals=len(invalid_ind), **record)
         # print(logbook)
-        ## 输出结果
+        ## output result
         bestInd = tools.selBest(pop, 1)[0]
         bestFit = bestInd.fitness.values[0]
         # weightSum = np.sum(np.asarray(jiage)*np.asarray(bestInd))
@@ -616,28 +617,22 @@ class G_SiliaoSuanfa(object):
 
         # weightSum = (np.sum(np.asarray(danbai_hl) * np.asarray(bestInd))) / z_kg
 
-        # print('最优解为: ' + str(bestInd))
-        # print('各物质饲料名字'+str(self.name1))
+        # the optimal ratio
         zuiyoubili = np.asarray(bestInd) / np.sum(np.asarray(bestInd))
-        # print('最优解比例为: ' + str(zuiyoubili))
-        # print('最优解比例价格为: ' + str(np.sum(np.asarray(zuiyoubili) * np.asarray(self.jiage))))
-        # print(self.danbai_hl)
+    
+    
 
         g_wuzhi_bilie = np.sum(np.asarray(zuiyoubili) * np.asarray(self.danbai_hl))
-        # print('G最优干物质比例为: ' + str(g_wuzhi_bilie))
+    
 
         G_KG = self.yonghu_G_zhongliang / (g_wuzhi_bilie/100)
-        # print('G物质干物质总重量: ' + str(self.yonghu_G_zhongliang))
-        # print('G物质总重量: ' + str(G_KG))
-        # print(list(zuiyoubili * G_KG))
-        # print('各饲料物质重量: ' + str(zuiyoubili * G_KG))
-        # print('综合价格: ' + str(bestFit))
+    
 
         ind = bestInd
-        # 总重量
+        # total weight
         z_kg = np.sum(np.asarray(ind))
 
-        # 干物质总重量
+        # trockenmasse
         g_wuzhi = (np.sum(np.asarray(self.danbai_hl) * np.asarray(ind)))
 
         yueshu1 = ((np.sum(np.asarray(self.danbai_hl) * np.asarray(ind))) / z_kg)
@@ -842,7 +837,7 @@ def run(file_name):
     #     mode = 0
     #
 
-#     是否只对G做处理
+#     Whether to only deal with G
 
     # if a1[1]:
 

@@ -186,6 +186,7 @@
           />
         </div>
 
+        <!-- Not needed for now because there is no Kraftfutter Optimization
         <div class="flex justify-center p-2">
           <label class="label pr-4" for="kraftfuttSumme"> Menge Kraftfutter in kg </label>
           <input
@@ -196,96 +197,104 @@
             bind:value={kraftfuttSumme}
           />
         </div>
+        -->
 
-        <!--Toggle to choose optimization with Kraftfutter oder without-->
+
+        <!--Toggle to choose optimization with Kraftfutter or without
         <div class="flex justify-center p-2">
           <p class="pr-2">Grundfutter mit Kraftfutter optimieren</p>
           <input type="checkbox" class="toggle" bind:checked={nurGrundfutter} />
           <p class="pl-2">nur mit Grundfutter optimieren</p>
         </div>
+         -->
 
-        <button
-          class="btn p-2"
-          {disabled}
-          on:click={async () => {
-            //disable button during optimisation
-            disabled = true;
+        <div class="flex justify-center p-2">
+          <button
+            class="btn w-2/6 p-2"
+            {disabled}
+            on:click={async () => {
+              //disable button during optimisation
+              disabled = true;
 
-            //reset badges
-            resultVisible = false;
-            noCows = false;
-            noFood = false;
-            optError = false;
+              //reset badges
+              resultVisible = false;
+              noCows = false;
+              noFood = false;
+              optError = false;
 
-            //load norms from DN
-            if (trock) {
-              norms = normAdapter(
-                await getSetPointsMinTrockensteher(),
-                await getSetPointsMaxTrockensteher()
-              );
-            } else {
-              norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
-            }
-            var norms_type = Object.entries(norms);
-            var a = await listFuttermittelByBetriebArr(betriebId);
+              //load norms from DN
+              if (trock) {
+                norms = normAdapter(
+                  await getSetPointsMinTrockensteher(),
+                  await getSetPointsMaxTrockensteher()
+                );
+              } else {
+                norms = normAdapter(await getSetPointsMinMelkend(), await getSetPointsMaxMelkend());
+              }
+              var norms_type = Object.entries(norms);
+              var a = await listFuttermittelByBetriebArr(betriebId);
 
-            //check if no food was found from database
-            if(a.length == 0){
-              noFood = true;
-            }
+              //check if no food was found from database
+              if(a.length == 0){
+                noFood = true;
+              }
 
-            //check if no relevant cows found
-            if((trock == true && trockensteher == 0) ||(trock == false && melkendeKuehe == 0)){
-              noCows = true;
-            }
+              //check if no relevant cows found
+              if((trock == true && trockensteher == 0) ||(trock == false && melkendeKuehe == 0)){
+                noCows = true;
+              }
 
-            //reanable button and return from onClick if previous checks failed
-            if(noFood || noCows){
-              disabled = false;
-              return;
-            }
-
-            a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
-            a.push(norms_type);
-            var c = JSON.stringify(a);
-
-            window.channelPython(c, (data) => {
-              window.datas = data;
-
-              console.log(window.datas);
-
-              //prepare results
-
-              //check if the algorith has encountert a problem
-              let error = data;
-              
-              error = error.split('prompt')[1];
-              if(error.includes("100000.0")){
-                optError = true;
+              //reanable button and return from onClick if previous checks failed
+              if(noFood || noCows){
                 disabled = false;
                 return;
               }
 
-              let fml = DataFutterMittelListAdapter(data);
+              a.unshift(trock, nurGrundfutter, grundfuttSumme, kraftfuttSumme);
+              a.push(norms_type);
+              var c = JSON.stringify(a);
 
-              [result, futterMittelListe] = CalculateValues(fml);
-              resultColors = UpdateColors(result, norms);
+              window.channelPython(c, (data) => {
+                window.datas = data;
 
-              resultColors = UpdateColors(result, norms);
+                console.log(window.datas);
 
-              //display results
-              resultVisible = true;
-              //enable button after optimisation
-              disabled = false;
-            });
-          }}>OPTIMIEREN</button
-        >
+                //prepare results
+
+                //check if the algorith has encountert a problem
+                let error = data;
+                
+                error = error.split('prompt')[1];
+                if(error.includes("100000.0")){
+                  optError = true;
+                  disabled = false;
+                  return;
+                }
+
+                let fml = DataFutterMittelListAdapter(data);
+
+                [result, futterMittelListe] = CalculateValues(fml);
+                resultColors = UpdateColors(result, norms);
+
+                resultColors = UpdateColors(result, norms);
+
+                //display results
+                resultVisible = true;
+                //enable button after optimisation
+                disabled = false;
+              });
+            }}>OPTIMIEREN</button
+          >
+        </div>
+
         <!-- Badge to show that Optimization is running -->
         {#if disabled}
           <div class="flex justify-center p-2">
             <span class="badge badge-primary badge-lg p-4">Optimierung läuft!</span>
           </div>
         {/if}
+
+        <!-- Badges to show if there are errors -->
         {#if noCows}
           <div class="flex justify-center p-2">
             <span class="badge badge-primary badge-lg p-4">Bitte füge dem Betrieb Kühe hinzu</span>
@@ -301,9 +310,11 @@
             <span class="badge badge-primary badge-lg p-4">Die Optimierung hat kein Ergebniss gefunden. Bitte wiederhole die Optimierung oder ändere die Eingaben.</span>
           </div>
         {/if}
+
       </div>
     </div>
 
+    <!-- Visualization of results after the optimization is done -->
     {#if resultVisible}
       <div class="flex justify-center lg:flex-row flex-none">
         <div class="card bg-base-400 shadow-xl p-2 gap-3">

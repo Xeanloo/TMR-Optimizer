@@ -214,7 +214,7 @@
           await selectFunction();
         }}
       >
-        <option value="" selected disabled hidden>Hier auswählen</option>
+        <option value="" selected disabled hidden>Hier auswählen...</option>
         <option value="-999">Neue Futtermittel</option>
         {#each futtermitteln as futtmit}
           <option value={futtmit.id}>
@@ -342,7 +342,7 @@
             bind:value={adl}
           />
           <!-------------------------- label for input rnb -------------------------->
-          <label class="label" for="preis"> Preis </label>
+          <label class="label" for="preis"> Preis in € pro kg </label>
           <input
             type="number"
             id="preis"

@@ -7,10 +7,14 @@
     addBetrieb,
     getNewestBetriebID,
     listBetriebeDB,
-    deleteAllBetriebDB
+    deleteAllBetriebDB,
+    isBetriebeEmpty,
+    addStandartBetrieb
   } from '$lib/db/farmers';
+  import { initSetPoints } from '$lib/db/setPoints';
   import Paginate from '$lib/components/layout/paginate.svelte';
   import MdArrowForward from 'svelte-icons/md/MdArrowForward.svelte';
+  import db from '$lib/db/index';
 
   const pageSize = 10;
 
@@ -28,7 +32,19 @@
   onMount(async () => {
     backLink.set(null);
     await gotoPage(1);
-    console.log(window.location.href);
+    //Amount of Betriebe in DB
+    const res = await db.betriebe.count();
+    //Amount of SetPoints in DB
+    const res2 = await db.setPoints.count();
+    //If no Betriebe in DB, add Standart Betrieb which is used for testing. Can be deleted after First other betrieb is added
+    if(res == 0){
+      await addStandartBetrieb();
+    }
+    //If there are not 4 set point s in the db there is sth wrong and all setpoints will be restored to the default values
+    if(res2 != 4) {
+      await initSetPoints();
+    }
+  
   });
 
   async function addNewBetrieb() {
@@ -48,7 +64,8 @@
 
   pageId.set('home');
   import { pageId, betriebsID } from '$lib/stores';
-  import { initDatabase } from '$lib/db';
+  //import { initDatabase } from '$lib/db';
+  import { listSetPoints } from '$lib/db/setPoints';
 </script>
 
 <!-- HOME PAGE NAVBAR-->
@@ -102,7 +119,7 @@
 <!-- Init Database for testing -->
 <button
   on:click={async () => {
-    await initDatabase();
+    //await initDatabase();
   }}>init</button
 >
 <button on:click={async () => listBetriebeDB()} class="btn-secondary p-2"

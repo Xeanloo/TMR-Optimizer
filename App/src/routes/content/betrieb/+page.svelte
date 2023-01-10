@@ -43,7 +43,7 @@
   <div class="flex justify-center mt-12 mb-12">
     <div class="card w-5/6 bg-base-100 shadow-xl p-2">
       <div class="flex justify-center lg:flex-row">
-        <div class="card bg-base-400 shadow-xl p-2">
+        <div class="card w-4/6 bg-base-400 shadow-xl p-2">
           <div
             class="grid grid-cols-2 gap-4 p-4 flex-grow mx-auto my-auto rounded-lg place-items-center"
           >
@@ -53,16 +53,15 @@
               type="text"
               id="name"
               placeholder="Betriebsname"
-              class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+              class="input w-full max-w-xl border-zinc-900 hover:border-transparent "
               bind:value={name}
             />
             <!-------------------------- label for input adresse -------------------------->
             <label class="label" for="adresse"> Adresse </label>
-            <input
-              type="text"
+            <textarea
               id="adresse"
               placeholder="adresse"
-              class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+              class="textarea h-24 w-screen max-w-xl border-zinc-900 hover:border-transparent "
               bind:value={adresse}
             />
             <!-------------------------- label for input inhaber -------------------------->
@@ -71,25 +70,27 @@
               type="text"
               id="inhaber"
               placeholder="Inhaber"
-              class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+              class="input w-full max-w-xl border-zinc-900 hover:border-transparent "
               bind:value={inhaber}
             />
             <!-------------------------- label for input Trockensteher -------------------------->
             <label class="label" for="trockensteher"> Anzahl Trockensteher </label>
             <input
-              type="text"
+              type="number"
               id="trockensteher"
-              placeholder="trockensteher"
-              class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+              placeholder="Anzahl Trockensteher"
+              class="input w-full max-w-fit border-zinc-900 hover:border-transparent"
+              min="0"
               bind:value={trockensteher}
             />
             <!-------------------------- label for input melkendeKuehe -------------------------->
-            <label class="label" for="inhaber"> Anzahl melkende Kühe </label>
+            <label class="label" for="melkendeKuehe"> Anzahl melkende Kühe </label>
             <input
-              type="text"
+              type="number"
               id="melkendeKuehe"
-              placeholder="melkendeKuehe"
-              class="input w-full max-w-xs border-zinc-900 hover:border-transparent "
+              placeholder="Anzahl Melkende Kühe"
+              class="input w-full max-w-fit border-zinc-900 hover:border-transparent"
+              min="0"
               bind:value={melkendeKuehe}
             />
             <!-------------------------- end of input labels -------------------------->
